@@ -4,959 +4,893 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Pokémon Word Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root {
-  --grass: #4CAF50; --grass-bg: #e8f5e9;
-  --electric: #F9A825; --electric-bg: #fff8e1;
-  --water: #1E88E5; --water-bg: #e3f2fd;
-  --fire: #E53935; --fire-bg: #fce4ec;
-  --legend: #7B1FA2; --legend-bg: #f3e5f5;
-  --dark: #1a1a2e; --darker: #16213e;
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; overflow-x: hidden; }
-body { font-family: 'Nunito', sans-serif; -webkit-tap-highlight-color: transparent; background: #f0f0f5; }
-h1, h2, h3, .fredoka { font-family: 'Fredoka', sans-serif; }
-.screen { min-height: 100vh; display: none; flex-direction: column; }
-.screen.active { display: flex; }
-button { font-family: 'Fredoka', sans-serif; border: none; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; -webkit-appearance: none; }
-button:active:not(:disabled) { transform: scale(0.96) !important; }
-button:disabled { opacity: 0.45; cursor: not-allowed; }
-.btn {
-  border-radius: 16px; padding: 14px 28px; color: white; font-size: 18px;
-  font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-}
+:root { --dark:#1a1a2e; --darker:#16213e; }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow-x:hidden}
+body{font-family:'Nunito',sans-serif;-webkit-tap-highlight-color:transparent;background:#f0f0f5}
+h1,h2,h3,.fk{font-family:'Fredoka',sans-serif}
+.screen{min-height:100vh;display:none;flex-direction:column}
+.screen.active{display:flex}
+button{font-family:'Fredoka',sans-serif;border:none;cursor:pointer;transition:transform .15s,box-shadow .15s;-webkit-appearance:none}
+button:active:not(:disabled){transform:scale(.96)!important}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn{border-radius:16px;padding:14px 28px;color:#fff;font-size:18px;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.hp-wrap{width:100%}
+.hp-lbl{font-family:'Fredoka',sans-serif;font-size:10px;color:#666;letter-spacing:1px;margin-bottom:4px}
+.hp-trk{background:#333;border-radius:10px;height:16px;overflow:hidden;border:2px solid #222}
+.hp-fill{height:100%;border-radius:8px;transition:width .5s ease;box-shadow:inset 0 2px 4px rgba(255,255,255,.3)}
+.fb{text-align:center;padding:12px 16px;border-radius:14px;margin-bottom:16px;font-family:'Fredoka',sans-serif;font-size:18px;animation:popIn .3s ease-out}
+.fb.ok{background:#e8f5e9;color:#2e7d32;border:2px solid #a5d6a7}
+.fb.no{background:#fce4ec;color:#c62828;border:2px solid #ef9a9a}
+.wbtn{background:#fff;color:#333;font-size:28px;padding:20px;border-radius:16px;border:3px solid rgba(0,0,0,.1);box-shadow:0 4px 16px rgba(0,0,0,.06);font-family:'Fredoka',sans-serif;font-weight:600;min-width:0;width:100%}
+.lslot{width:52px;height:60px;border:3px solid #ccc;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:32px;font-family:'Fredoka',sans-serif;font-weight:700;background:#fff;transition:all .2s}
+.lbtn{background:#fff;color:#333;font-size:28px;padding:12px 18px;border-radius:14px;border:2px solid rgba(0,0,0,.1);font-family:'Fredoka',sans-serif;font-weight:600;min-width:52px}
+.lbtn:disabled{background:#eee;color:#bbb;border-color:#eee}
+.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.overlay-dk{background:rgba(0,0,0,.8)}
+.conf{position:fixed;pointer-events:none;z-index:200;animation:confFall 1.5s ease-out forwards;opacity:0}
+.tf-btn{width:48%;padding:20px;border-radius:20px;font-size:24px;font-weight:700;border:3px solid rgba(0,0,0,.1);box-shadow:0 4px 16px rgba(0,0,0,.06)}
 
-/* Pokéball */
-.pokeball { display: inline-block; position: relative; }
-.pokeball svg { display: block; }
-
-/* HP Bar */
-.hp-bar-wrap { width: 100%; }
-.hp-bar-label { font-family: 'Fredoka', sans-serif; font-size: 10px; color: #666; letter-spacing: 1px; margin-bottom: 4px; }
-.hp-bar-track { background: #333; border-radius: 10px; height: 16px; overflow: hidden; border: 2px solid #222; }
-.hp-bar-fill { height: 100%; border-radius: 8px; transition: width 0.5s ease; box-shadow: inset 0 2px 4px rgba(255,255,255,0.3); }
-
-/* Creature cards */
-.creature-card {
-  background: white; border-radius: 20px; padding: 16px; text-align: center;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.08); position: relative; overflow: hidden;
-}
-.creature-card .creature-img { width: 120px; height: 120px; margin: 0 auto 8px; }
-.creature-card .type-badge {
-  display: inline-block; padding: 3px 14px; border-radius: 20px; font-size: 12px;
-  font-family: 'Fredoka', sans-serif; color: white; font-weight: 600;
-}
-
-/* Feedback */
-.feedback {
-  text-align: center; padding: 12px 16px; border-radius: 14px; margin-bottom: 16px;
-  font-family: 'Fredoka', sans-serif; font-size: 18px; animation: popIn 0.3s ease-out;
-}
-.feedback.correct { background: #e8f5e9; color: #2e7d32; border: 2px solid #a5d6a7; }
-.feedback.wrong { background: #fce4ec; color: #c62828; border: 2px solid #ef9a9a; }
-
-/* Word buttons */
-.word-btn {
-  background: white; color: #333; font-size: 28px; padding: 20px; border-radius: 16px;
-  border: 3px solid rgba(0,0,0,0.1); box-shadow: 0 4px 16px rgba(0,0,0,0.06);
-  font-family: 'Fredoka', sans-serif; font-weight: 600; min-width: 0;
-}
-
-/* Letter slots */
-.letter-slot {
-  width: 52px; height: 60px; border: 3px solid #ccc; border-radius: 14px;
-  display: inline-flex; align-items: center; justify-content: center;
-  font-size: 32px; font-family: 'Fredoka', sans-serif; font-weight: 700;
-  background: white; transition: all 0.2s;
-}
-.letter-slot.filled { border-color: currentColor; }
-.letter-btn {
-  background: white; color: #333; font-size: 28px; padding: 12px 18px;
-  border-radius: 14px; border: 2px solid rgba(0,0,0,0.1);
-  font-family: 'Fredoka', sans-serif; font-weight: 600; min-width: 52px;
-}
-.letter-btn:disabled { background: #eee; color: #bbb; border-color: #eee; }
-
-/* Overlays */
-.overlay {
-  position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-  z-index: 100; padding: 20px;
-}
-.overlay-dark { background: rgba(0,0,0,0.8); }
-
-/* Confetti */
-.confetti-piece {
-  position: fixed; pointer-events: none; z-index: 200;
-  animation: confettiFall 1.5s ease-out forwards; opacity: 0;
-}
-
-/* Animations */
-@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-@keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes fadeInOut { 0% { opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes confettiFall { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0; transform: translateY(140px) rotate(720deg); } }
-@keyframes wobble { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } 75% { transform: rotate(-12deg); } }
-@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-18px); } }
-@keyframes pokethrow { 0% { transform: translateY(200px) scale(0.5); opacity: 0; } 50% { transform: translateY(-30px) scale(1.1); opacity: 1; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
-@keyframes pokewobble { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-20deg); } 75% { transform: rotate(20deg); } }
-@keyframes streakPulse {
-  0% { opacity: 0; transform: scale(0.5); }
-  20% { opacity: 1; transform: scale(1.1); }
-  80% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(0.8); }
-}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes popIn{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeInOut{0%{opacity:0}15%{opacity:1}80%{opacity:1}100%{opacity:0}}
+@keyframes confFall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(140px) rotate(720deg)}}
+@keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-18deg)}50%{transform:rotate(18deg)}75%{transform:rotate(-12deg)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+@keyframes pokethrow{0%{transform:translateY(200px) scale(.5);opacity:0}50%{transform:translateY(-30px) scale(1.1);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+@keyframes pokewobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-20deg)}75%{transform:rotate(20deg)}}
+@keyframes streakPulse{0%{opacity:0;transform:scale(.5)}20%{opacity:1;transform:scale(1.1)}80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.8)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 </style>
 </head>
 <body>
 
-<!-- ═══════════════════════════ SVG CREATURE DEFS ═══════════════════════════ -->
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
-  <!-- BULBASAUR-style -->
-  <symbol id="creature-bulbasaur" viewBox="0 0 200 200">
-    <ellipse cx="100" cy="145" rx="60" ry="40" fill="#7DC67D"/>
-    <ellipse cx="100" cy="140" rx="55" ry="36" fill="#8ED68E"/>
-    <circle cx="80" cy="130" r="10" fill="white"/><circle cx="80" cy="132" r="6" fill="#c62828"/>
-    <circle cx="120" cy="130" r="10" fill="white"/><circle cx="120" cy="132" r="6" fill="#c62828"/>
-    <ellipse cx="100" cy="148" rx="8" ry="4" fill="#5a9e5a"/>
-    <path d="M70 160 Q100 172 130 160" stroke="#5a9e5a" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <!-- bulb -->
-    <ellipse cx="100" cy="105" rx="32" ry="28" fill="#2E7D32"/>
-    <ellipse cx="100" cy="100" rx="26" ry="22" fill="#43A047"/>
-    <path d="M88 85 L100 60 L112 85" fill="#66BB6A"/>
-    <path d="M80 90 L70 68 L95 88" fill="#81C784"/>
-    <path d="M120 90 L130 68 L105 88" fill="#81C784"/>
-    <!-- feet -->
-    <ellipse cx="65" cy="170" rx="18" ry="10" fill="#7DC67D"/>
-    <ellipse cx="135" cy="170" rx="18" ry="10" fill="#7DC67D"/>
-  </symbol>
+<!-- GAME 1 CREATURES -->
+<symbol id="c-bulbasaur" viewBox="0 0 200 200">
+  <ellipse cx="100" cy="145" rx="60" ry="40" fill="#7DC67D"/>
+  <ellipse cx="100" cy="140" rx="55" ry="36" fill="#8ED68E"/>
+  <circle cx="80" cy="130" r="10" fill="#fff"/><circle cx="80" cy="132" r="6" fill="#c62828"/>
+  <circle cx="120" cy="130" r="10" fill="#fff"/><circle cx="120" cy="132" r="6" fill="#c62828"/>
+  <ellipse cx="100" cy="148" rx="8" ry="4" fill="#5a9e5a"/>
+  <path d="M70 160Q100 172 130 160" stroke="#5a9e5a" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="100" cy="105" rx="32" ry="28" fill="#2E7D32"/>
+  <ellipse cx="100" cy="100" rx="26" ry="22" fill="#43A047"/>
+  <path d="M88 85L100 60L112 85" fill="#66BB6A"/><path d="M80 90L70 68L95 88" fill="#81C784"/><path d="M120 90L130 68L105 88" fill="#81C784"/>
+  <ellipse cx="65" cy="170" rx="18" ry="10" fill="#7DC67D"/><ellipse cx="135" cy="170" rx="18" ry="10" fill="#7DC67D"/>
+</symbol>
+<symbol id="c-pikachu" viewBox="0 0 200 200">
+  <ellipse cx="100" cy="148" rx="44" ry="38" fill="#FFD54F"/><ellipse cx="100" cy="145" rx="40" ry="34" fill="#FFE082"/>
+  <path d="M62 120L48 50L80 100" fill="#FFD54F"/><path d="M55 60L48 50L65 75" fill="#333"/>
+  <path d="M138 120L152 50L120 100" fill="#FFD54F"/><path d="M145 60L152 50L135 75" fill="#333"/>
+  <circle cx="68" cy="148" r="12" fill="#E53935" opacity=".6"/><circle cx="132" cy="148" r="12" fill="#E53935" opacity=".6"/>
+  <circle cx="82" cy="135" r="10" fill="#333"/><circle cx="86" cy="131" r="3" fill="#fff"/>
+  <circle cx="118" cy="135" r="10" fill="#333"/><circle cx="122" cy="131" r="3" fill="#fff"/>
+  <circle cx="100" cy="145" r="2.5" fill="#333"/>
+  <path d="M93 153Q100 160 107 153" stroke="#333" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M145 130L170 100L165 80L155 100L160 110L145 125" fill="#FFD54F" stroke="#E6B800" stroke-width="1"/>
+  <ellipse cx="78" cy="178" rx="16" ry="8" fill="#FFD54F"/><ellipse cx="122" cy="178" rx="16" ry="8" fill="#FFD54F"/>
+</symbol>
+<symbol id="c-squirtle" viewBox="0 0 200 200">
+  <ellipse cx="100" cy="138" rx="48" ry="42" fill="#8D6E63"/><ellipse cx="100" cy="135" rx="42" ry="36" fill="#A1887F"/>
+  <line x1="100" y1="100" x2="100" y2="170" stroke="#6D4C41" stroke-width="2"/><line x1="65" y1="135" x2="135" y2="135" stroke="#6D4C41" stroke-width="2"/>
+  <circle cx="100" cy="100" r="34" fill="#42A5F5"/><circle cx="100" cy="102" r="30" fill="#64B5F6"/>
+  <circle cx="86" cy="95" r="10" fill="#fff"/><circle cx="88" cy="96" r="6" fill="#333"/><circle cx="90" cy="93" r="2" fill="#fff"/>
+  <circle cx="114" cy="95" r="10" fill="#fff"/><circle cx="116" cy="96" r="6" fill="#333"/><circle cx="118" cy="93" r="2" fill="#fff"/>
+  <path d="M88 112Q100 120 112 112" stroke="#1565C0" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M148 130Q170 110 160 85Q155 92 150 90Q152 105 142 120" fill="#42A5F5"/>
+  <ellipse cx="72" cy="175" rx="16" ry="8" fill="#42A5F5"/><ellipse cx="128" cy="175" rx="16" ry="8" fill="#42A5F5"/>
+</symbol>
+<symbol id="c-charmander" viewBox="0 0 200 200">
+  <ellipse cx="100" cy="148" rx="42" ry="36" fill="#FF7043"/><ellipse cx="100" cy="145" rx="38" ry="32" fill="#FF8A65"/>
+  <ellipse cx="100" cy="150" rx="24" ry="20" fill="#FFCC80"/>
+  <circle cx="100" cy="108" r="30" fill="#FF7043"/><circle cx="100" cy="110" r="26" fill="#FF8A65"/>
+  <circle cx="87" cy="105" r="9" fill="#fff"/><circle cx="89" cy="106" r="5.5" fill="#1565C0"/><circle cx="91" cy="103" r="2" fill="#fff"/>
+  <circle cx="113" cy="105" r="9" fill="#fff"/><circle cx="115" cy="106" r="5.5" fill="#1565C0"/><circle cx="117" cy="103" r="2" fill="#fff"/>
+  <path d="M90 120Q100 126 110 120" stroke="#D84315" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M142 140Q165 130 160 110" stroke="#FF7043" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <ellipse cx="160" cy="100" rx="10" ry="16" fill="#FF9800"/><ellipse cx="160" cy="96" rx="6" ry="12" fill="#FFC107"/><ellipse cx="160" cy="93" rx="3" ry="8" fill="#FFEB3B"/>
+  <ellipse cx="75" cy="178" rx="16" ry="8" fill="#FF7043"/><ellipse cx="125" cy="178" rx="16" ry="8" fill="#FF7043"/>
+</symbol>
+<symbol id="c-mewtwo" viewBox="0 0 200 200">
+  <ellipse cx="100" cy="140" rx="30" ry="42" fill="#CE93D8"/><ellipse cx="100" cy="145" rx="22" ry="24" fill="#E1BEE7"/>
+  <ellipse cx="100" cy="80" rx="28" ry="32" fill="#CE93D8"/>
+  <ellipse cx="78" cy="52" rx="8" ry="18" fill="#CE93D8" transform="rotate(-15 78 52)"/>
+  <ellipse cx="122" cy="52" rx="8" ry="18" fill="#CE93D8" transform="rotate(15 122 52)"/>
+  <ellipse cx="88" cy="78" rx="10" ry="12" fill="#fff"/><ellipse cx="90" cy="80" rx="5" ry="8" fill="#7B1FA2"/><ellipse cx="91" cy="77" rx="2" ry="3" fill="#fff"/>
+  <ellipse cx="112" cy="78" rx="10" ry="12" fill="#fff"/><ellipse cx="114" cy="80" rx="5" ry="8" fill="#7B1FA2"/><ellipse cx="115" cy="77" rx="2" ry="3" fill="#fff"/>
+  <line x1="92" y1="96" x2="108" y2="96" stroke="#9C27B0" stroke-width="2" stroke-linecap="round"/>
+  <path d="M100 182Q90 200 80 195Q75 205 85 208Q95 195 100 188" fill="#CE93D8"/>
+  <circle cx="100" cy="110" r="60" fill="none" stroke="#E1BEE7" stroke-width="1" opacity=".3"/>
+  <ellipse cx="85" cy="180" rx="12" ry="6" fill="#CE93D8"/><ellipse cx="115" cy="180" rx="12" ry="6" fill="#CE93D8"/>
+</symbol>
 
-  <!-- PIKACHU-style -->
-  <symbol id="creature-pikachu" viewBox="0 0 200 200">
-    <ellipse cx="100" cy="148" rx="44" ry="38" fill="#FFD54F"/>
-    <ellipse cx="100" cy="145" rx="40" ry="34" fill="#FFE082"/>
-    <!-- ears -->
-    <path d="M62 120 L48 50 L80 100" fill="#FFD54F"/>
-    <path d="M55 60 L48 50 L65 75" fill="#333"/>
-    <path d="M138 120 L152 50 L120 100" fill="#FFD54F"/>
-    <path d="M145 60 L152 50 L135 75" fill="#333"/>
-    <!-- cheeks -->
-    <circle cx="68" cy="148" r="12" fill="#E53935" opacity="0.6"/>
-    <circle cx="132" cy="148" r="12" fill="#E53935" opacity="0.6"/>
-    <!-- eyes -->
-    <circle cx="82" cy="135" r="10" fill="#333"/>
-    <circle cx="86" cy="131" r="3" fill="white"/>
-    <circle cx="118" cy="135" r="10" fill="#333"/>
-    <circle cx="122" cy="131" r="3" fill="white"/>
-    <!-- nose & mouth -->
-    <circle cx="100" cy="145" r="2.5" fill="#333"/>
-    <path d="M93 153 Q100 160 107 153" stroke="#333" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <!-- tail -->
-    <path d="M145 130 L170 100 L165 80 L155 100 L160 110 L145 125" fill="#FFD54F" stroke="#E6B800" stroke-width="1"/>
-    <!-- feet -->
-    <ellipse cx="78" cy="178" rx="16" ry="8" fill="#FFD54F"/>
-    <ellipse cx="122" cy="178" rx="16" ry="8" fill="#FFD54F"/>
-  </symbol>
-
-  <!-- SQUIRTLE-style -->
-  <symbol id="creature-squirtle" viewBox="0 0 200 200">
-    <!-- shell -->
-    <ellipse cx="100" cy="138" rx="48" ry="42" fill="#8D6E63"/>
-    <ellipse cx="100" cy="135" rx="42" ry="36" fill="#A1887F"/>
-    <line x1="100" y1="100" x2="100" y2="170" stroke="#6D4C41" stroke-width="2"/>
-    <line x1="65" y1="135" x2="135" y2="135" stroke="#6D4C41" stroke-width="2"/>
-    <!-- head -->
-    <circle cx="100" cy="100" r="34" fill="#42A5F5"/>
-    <circle cx="100" cy="102" r="30" fill="#64B5F6"/>
-    <!-- eyes -->
-    <circle cx="86" cy="95" r="10" fill="white"/>
-    <circle cx="88" cy="96" r="6" fill="#333"/>
-    <circle cx="90" cy="93" r="2" fill="white"/>
-    <circle cx="114" cy="95" r="10" fill="white"/>
-    <circle cx="116" cy="96" r="6" fill="#333"/>
-    <circle cx="118" cy="93" r="2" fill="white"/>
-    <!-- mouth -->
-    <path d="M88 112 Q100 120 112 112" stroke="#1565C0" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-    <!-- tail -->
-    <path d="M148 130 Q170 110 160 85 Q155 92 150 90 Q152 105 142 120" fill="#42A5F5"/>
-    <!-- feet -->
-    <ellipse cx="72" cy="175" rx="16" ry="8" fill="#42A5F5"/>
-    <ellipse cx="128" cy="175" rx="16" ry="8" fill="#42A5F5"/>
-  </symbol>
-
-  <!-- CHARMANDER-style -->
-  <symbol id="creature-charmander" viewBox="0 0 200 200">
-    <ellipse cx="100" cy="148" rx="42" ry="36" fill="#FF7043"/>
-    <ellipse cx="100" cy="145" rx="38" ry="32" fill="#FF8A65"/>
-    <!-- belly -->
-    <ellipse cx="100" cy="150" rx="24" ry="20" fill="#FFCC80"/>
-    <!-- head -->
-    <circle cx="100" cy="108" r="30" fill="#FF7043"/>
-    <circle cx="100" cy="110" r="26" fill="#FF8A65"/>
-    <!-- eyes -->
-    <circle cx="87" cy="105" r="9" fill="white"/>
-    <circle cx="89" cy="106" r="5.5" fill="#1565C0"/>
-    <circle cx="91" cy="103" r="2" fill="white"/>
-    <circle cx="113" cy="105" r="9" fill="white"/>
-    <circle cx="115" cy="106" r="5.5" fill="#1565C0"/>
-    <circle cx="117" cy="103" r="2" fill="white"/>
-    <!-- mouth -->
-    <path d="M90 120 Q100 126 110 120" stroke="#D84315" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <!-- tail with flame -->
-    <path d="M142 140 Q165 130 160 110" stroke="#FF7043" stroke-width="8" fill="none" stroke-linecap="round"/>
-    <ellipse cx="160" cy="100" rx="10" ry="16" fill="#FF9800"/>
-    <ellipse cx="160" cy="96" rx="6" ry="12" fill="#FFC107"/>
-    <ellipse cx="160" cy="93" rx="3" ry="8" fill="#FFEB3B"/>
-    <!-- feet -->
-    <ellipse cx="75" cy="178" rx="16" ry="8" fill="#FF7043"/>
-    <ellipse cx="125" cy="178" rx="16" ry="8" fill="#FF7043"/>
-  </symbol>
-
-  <!-- MEWTWO-style -->
-  <symbol id="creature-mewtwo" viewBox="0 0 200 200">
-    <!-- body -->
-    <ellipse cx="100" cy="140" rx="30" ry="42" fill="#CE93D8"/>
-    <ellipse cx="100" cy="145" rx="22" ry="24" fill="#E1BEE7"/>
-    <!-- head -->
-    <ellipse cx="100" cy="80" rx="28" ry="32" fill="#CE93D8"/>
-    <!-- horn things -->
-    <ellipse cx="78" cy="52" rx="8" ry="18" fill="#CE93D8" transform="rotate(-15 78 52)"/>
-    <ellipse cx="122" cy="52" rx="8" ry="18" fill="#CE93D8" transform="rotate(15 122 52)"/>
-    <!-- eyes -->
-    <ellipse cx="88" cy="78" rx="10" ry="12" fill="white"/>
-    <ellipse cx="90" cy="80" rx="5" ry="8" fill="#7B1FA2"/>
-    <ellipse cx="91" cy="77" rx="2" ry="3" fill="white"/>
-    <ellipse cx="112" cy="78" rx="10" ry="12" fill="white"/>
-    <ellipse cx="114" cy="80" rx="5" ry="8" fill="#7B1FA2"/>
-    <ellipse cx="115" cy="77" rx="2" ry="3" fill="white"/>
-    <!-- mouth -->
-    <line x1="92" y1="96" x2="108" y2="96" stroke="#9C27B0" stroke-width="2" stroke-linecap="round"/>
-    <!-- tail -->
-    <path d="M100 182 Q90 200 80 195 Q75 205 85 208 Q95 195 100 188" fill="#CE93D8"/>
-    <!-- aura glow -->
-    <circle cx="100" cy="110" r="60" fill="none" stroke="#E1BEE7" stroke-width="1" opacity="0.3"/>
-    <circle cx="100" cy="110" r="72" fill="none" stroke="#CE93D8" stroke-width="0.5" opacity="0.15"/>
-    <!-- feet -->
-    <ellipse cx="85" cy="180" rx="12" ry="6" fill="#CE93D8"/>
-    <ellipse cx="115" cy="180" rx="12" ry="6" fill="#CE93D8"/>
-  </symbol>
-
-  <!-- Pokéball symbol -->
-  <symbol id="pokeball" viewBox="0 0 100 100">
-    <circle cx="50" cy="50" r="48" fill="#E53935" stroke="#333" stroke-width="4"/>
-    <rect x="2" y="47" width="96" height="6" fill="#333"/>
-    <path d="M2 50 A48 48 0 0 1 98 50" fill="white" stroke="#333" stroke-width="4" transform="scale(1,-1) translate(0,-100)"/>
-    <rect x="2" y="47" width="96" height="6" fill="#333"/>
-    <circle cx="50" cy="50" r="16" fill="white" stroke="#333" stroke-width="4"/>
-    <circle cx="50" cy="50" r="8" fill="#333"/>
-  </symbol>
+<!-- GAME 2 CREATURES (Evolutions) -->
+<symbol id="c-ivysaur" viewBox="0 0 200 200">
+  <ellipse cx="100" cy="150" rx="58" ry="38" fill="#5C9F5C"/><ellipse cx="100" cy="146" rx="52" ry="34" fill="#6DB86D"/>
+  <circle cx="78" cy="135" r="11" fill="#fff"/><circle cx="78" cy="137" r="7" fill="#c62828"/>
+  <circle cx="122" cy="135" r="11" fill="#fff"/><circle cx="122" cy="137" r="7" fill="#c62828"/>
+  <ellipse cx="100" cy="152" rx="9" ry="4" fill="#3d7a3d"/>
+  <path d="M72 164Q100 178 128 164" stroke="#3d7a3d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- big flower bud -->
+  <ellipse cx="100" cy="100" rx="36" ry="32" fill="#E91E63"/>
+  <ellipse cx="100" cy="96" rx="30" ry="26" fill="#F06292"/>
+  <ellipse cx="85" cy="82" rx="12" ry="20" fill="#4CAF50" transform="rotate(-20 85 82)"/>
+  <ellipse cx="115" cy="82" rx="12" ry="20" fill="#4CAF50" transform="rotate(20 115 82)"/>
+  <ellipse cx="100" cy="75" rx="10" ry="18" fill="#66BB6A"/>
+  <ellipse cx="72" cy="95" rx="10" ry="16" fill="#4CAF50" transform="rotate(-35 72 95)"/>
+  <ellipse cx="128" cy="95" rx="10" ry="16" fill="#4CAF50" transform="rotate(35 128 95)"/>
+  <ellipse cx="62" cy="172" rx="20" ry="10" fill="#5C9F5C"/><ellipse cx="138" cy="172" rx="20" ry="10" fill="#5C9F5C"/>
+</symbol>
+<symbol id="c-raichu" viewBox="0 0 200 200">
+  <ellipse cx="100" cy="148" rx="46" ry="40" fill="#F57C00"/><ellipse cx="100" cy="145" rx="42" ry="36" fill="#FF9800"/>
+  <ellipse cx="100" cy="152" rx="28" ry="20" fill="#FFE0B2"/>
+  <path d="M60 118L42 44L82 98" fill="#F57C00"/><path d="M51 55L42 44L63 72" fill="#4E342E"/>
+  <path d="M140 118L158 44L118 98" fill="#F57C00"/><path d="M149 55L158 44L137 72" fill="#4E342E"/>
+  <circle cx="66" cy="148" r="14" fill="#FFD54F" opacity=".7"/><circle cx="134" cy="148" r="14" fill="#FFD54F" opacity=".7"/>
+  <circle cx="82" cy="135" r="10" fill="#333"/><circle cx="86" cy="131" r="3.5" fill="#fff"/>
+  <circle cx="118" cy="135" r="10" fill="#333"/><circle cx="122" cy="131" r="3.5" fill="#fff"/>
+  <circle cx="100" cy="145" r="3" fill="#333"/>
+  <path d="M91 155Q100 163 109 155" stroke="#333" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- curly tail -->
+  <path d="M148 138Q172 130 178 105Q180 85 168 78Q162 95 170 108Q165 125 148 132" fill="#F57C00" stroke="#E65100" stroke-width="1"/>
+  <path d="M168 78L175 65L160 75" fill="#FFD54F"/>
+  <ellipse cx="76" cy="180" rx="18" ry="9" fill="#F57C00"/><ellipse cx="124" cy="180" rx="18" ry="9" fill="#F57C00"/>
+</symbol>
+<symbol id="c-wartortle" viewBox="0 0 200 200">
+  <ellipse cx="100" cy="140" rx="50" ry="44" fill="#795548"/><ellipse cx="100" cy="137" rx="44" ry="38" fill="#8D6E63"/>
+  <line x1="100" y1="100" x2="100" y2="174" stroke="#5D4037" stroke-width="2"/><line x1="60" y1="137" x2="140" y2="137" stroke="#5D4037" stroke-width="2"/>
+  <circle cx="100" cy="98" r="36" fill="#1E88E5"/><circle cx="100" cy="100" r="32" fill="#42A5F5"/>
+  <!-- ear wings -->
+  <ellipse cx="62" cy="82" rx="14" ry="8" fill="#90CAF9" transform="rotate(-20 62 82)"/>
+  <ellipse cx="138" cy="82" rx="14" ry="8" fill="#90CAF9" transform="rotate(20 138 82)"/>
+  <circle cx="85" cy="93" r="11" fill="#fff"/><circle cx="87" cy="94" r="6.5" fill="#333"/><circle cx="89" cy="91" r="2.5" fill="#fff"/>
+  <circle cx="115" cy="93" r="11" fill="#fff"/><circle cx="117" cy="94" r="6.5" fill="#333"/><circle cx="119" cy="91" r="2.5" fill="#fff"/>
+  <path d="M88 114Q100 122 112 114" stroke="#1565C0" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <!-- fluffy tail -->
+  <ellipse cx="155" cy="118" rx="20" ry="16" fill="#90CAF9"/>
+  <ellipse cx="160" cy="108" rx="14" ry="12" fill="#BBDEFB"/>
+  <ellipse cx="152" cy="128" rx="12" ry="10" fill="#BBDEFB"/>
+  <ellipse cx="70" cy="178" rx="18" ry="9" fill="#1E88E5"/><ellipse cx="130" cy="178" rx="18" ry="9" fill="#1E88E5"/>
+</symbol>
+<symbol id="c-charmeleon" viewBox="0 0 200 200">
+  <ellipse cx="100" cy="145" rx="38" ry="40" fill="#E53935"/><ellipse cx="100" cy="142" rx="34" ry="36" fill="#EF5350"/>
+  <ellipse cx="100" cy="148" rx="22" ry="22" fill="#FFAB91"/>
+  <circle cx="100" cy="95" r="28" fill="#E53935"/><circle cx="100" cy="97" r="24" fill="#EF5350"/>
+  <!-- horn -->
+  <path d="M100 70L96 50L104 50Z" fill="#E53935"/>
+  <circle cx="86" cy="92" r="9" fill="#fff"/><circle cx="88" cy="93" r="5.5" fill="#1565C0"/><circle cx="90" cy="90" r="2" fill="#fff"/>
+  <circle cx="114" cy="92" r="9" fill="#fff"/><circle cx="116" cy="93" r="5.5" fill="#1565C0"/><circle cx="118" cy="90" r="2" fill="#fff"/>
+  <path d="M90 108Q100 115 110 108" stroke="#B71C1C" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <!-- bigger flame tail -->
+  <path d="M140 140Q168 125 164 100" stroke="#E53935" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <ellipse cx="164" cy="88" rx="14" ry="22" fill="#FF9800"/><ellipse cx="164" cy="82" rx="9" ry="16" fill="#FFC107"/><ellipse cx="164" cy="78" rx="5" ry="10" fill="#FFEB3B"/>
+  <ellipse cx="78" cy="180" rx="16" ry="8" fill="#E53935"/><ellipse cx="122" cy="180" rx="16" ry="8" fill="#E53935"/>
+</symbol>
+<symbol id="c-mew" viewBox="0 0 200 200">
+  <!-- floating aura -->
+  <circle cx="100" cy="105" r="70" fill="#FCE4EC" opacity=".3"/>
+  <circle cx="100" cy="105" r="55" fill="#F8BBD0" opacity=".2"/>
+  <!-- body -->
+  <ellipse cx="100" cy="120" rx="28" ry="32" fill="#F48FB1"/>
+  <ellipse cx="100" cy="125" rx="20" ry="18" fill="#F8BBD0"/>
+  <!-- head -->
+  <circle cx="100" cy="78" r="30" fill="#F48FB1"/>
+  <!-- big ears -->
+  <ellipse cx="70" cy="55" rx="12" ry="22" fill="#F48FB1" transform="rotate(-10 70 55)"/>
+  <ellipse cx="72" cy="55" rx="6" ry="14" fill="#F8BBD0" transform="rotate(-10 72 55)"/>
+  <ellipse cx="130" cy="55" rx="12" ry="22" fill="#F48FB1" transform="rotate(10 130 55)"/>
+  <ellipse cx="128" cy="55" rx="6" ry="14" fill="#F8BBD0" transform="rotate(10 128 55)"/>
+  <!-- eyes -->
+  <ellipse cx="88" cy="75" rx="10" ry="12" fill="#fff"/><ellipse cx="90" cy="77" rx="5" ry="8" fill="#1E88E5"/><ellipse cx="91" cy="74" rx="2" ry="3" fill="#fff"/>
+  <ellipse cx="112" cy="75" rx="10" ry="12" fill="#fff"/><ellipse cx="114" cy="77" rx="5" ry="8" fill="#1E88E5"/><ellipse cx="115" cy="74" rx="2" ry="3" fill="#fff"/>
+  <!-- tiny smile -->
+  <path d="M94 92Q100 97 106 92" stroke="#C2185B" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <!-- long tail curling up -->
+  <path d="M100 152Q90 175 95 190Q105 200 115 188Q120 175 110 168Q95 180 100 192" fill="#F48FB1" stroke="#EC407A" stroke-width="1"/>
+  <!-- feet -->
+  <ellipse cx="82" cy="150" rx="14" ry="6" fill="#F48FB1"/><ellipse cx="118" cy="150" rx="14" ry="6" fill="#F48FB1"/>
+  <!-- sparkles -->
+  <circle cx="60" cy="90" r="3" fill="#FFD54F" opacity=".6"/><circle cx="140" cy="70" r="2.5" fill="#FFD54F" opacity=".6"/>
+  <circle cx="55" cy="120" r="2" fill="#FFD54F" opacity=".4"/><circle cx="145" cy="110" r="2" fill="#FFD54F" opacity=".4"/>
+</symbol>
 </svg>
 
 <div id="app"></div>
-
-<script>
-// ─── DATA ─────────────────────────────────────────────────────────
-const WORLDS = [
-  { id:1, name:"Pallet Meadow", type:"Grass", color:"#4CAF50", bg:"#e8f5e9",
-    creature:"Bulbasaur", creatureId:"creature-bulbasaur",
-    words:["the","and","is","it","in","to","he","she","we","my"] },
-  { id:2, name:"Vermilion Gym", type:"Electric", color:"#F9A825", bg:"#fff8e1",
-    creature:"Pikachu", creatureId:"creature-pikachu",
-    words:["was","are","you","they","said","have","like","come","look","see"] },
-  { id:3, name:"Cerulean Cave", type:"Water", color:"#1E88E5", bg:"#e3f2fd",
-    creature:"Squirtle", creatureId:"creature-squirtle",
-    words:["what","where","there","this","that","from","with","will","make","play"] },
-  { id:4, name:"Cinnabar Island", type:"Fire", color:"#E53935", bg:"#fce4ec",
-    creature:"Charmander", creatureId:"creature-charmander",
-    words:["some","would","could","very","when","your","been","about","each","into"] },
-  { id:5, name:"Indigo Plateau", type:"Legendary", color:"#7B1FA2", bg:"#f3e5f5",
-    creature:"Mewtwo", creatureId:"creature-mewtwo",
-    words:["because","before","after","again","little","people","around","friend","house","school"] },
-];
-
-const SENTENCES = {
-  the:["I see ___ big dog.","Where is ___ ball?","___ cat is happy."],
-  and:["Mom ___ Dad are here.","I like cats ___ dogs.","Red ___ blue are colors."],
-  is:["He ___ my friend.","She ___ very tall.","It ___ a sunny day."],
-  it:["I like ___!","Can you see ___?","Where is ___?"],
-  in:["The cat is ___ the box.","I am ___ my room.","The fish is ___ the water."],
-  to:["I want ___ play.","We go ___ school.","Come ___ me!"],
-  he:["___ is my brother.","___ can run fast.","___ likes to read."],
-  she:["___ is my sister.","___ can sing well.","___ likes the park."],
-  we:["___ are friends.","___ like to play.","___ go to school."],
-  my:["This is ___ book.","I love ___ mom.","___ dog is big."],
-  was:["It ___ a fun day.","She ___ at the park.","He ___ very happy."],
-  are:["They ___ my friends.","We ___ going home.","You ___ so smart!"],
-  you:["I like ___!","Can ___ help me?","Are ___ ready?"],
-  they:["___ are playing.","___ like to run.","___ are happy."],
-  said:["She ___ hello.","He ___ thank you.","Mom ___ come here."],
-  have:["I ___ a pet.","We ___ fun!","They ___ a big house."],
-  like:["I ___ pizza.","Do you ___ dogs?","We ___ to play."],
-  come:["___ and play!","Can you ___ here?","Please ___ with me."],
-  look:["___ at the bird!","I ___ at the sky.","___ at me!"],
-  see:["I ___ a star!","Can you ___ it?","I ___ my house."],
-  what:["___ is that?","___ do you want?","___ a nice day!"],
-  where:["___ is my toy?","___ are you?","___ do we go?"],
-  there:["Look over ___!","Who is ___?","___ is a cat."],
-  this:["I like ___ game.","___ is fun!","What is ___?"],
-  that:["I like ___.","What is ___?","Look at ___!"],
-  from:["I am ___ home.","A gift ___ Mom.","He came ___ school."],
-  with:["Come ___ me.","Play ___ us.","I am ___ my dad."],
-  will:["I ___ try.","She ___ help.","We ___ go soon."],
-  make:["Let us ___ a cake.","I can ___ it!","We ___ art."],
-  play:["I want to ___.","Let us ___ outside.","Can we ___?"],
-  some:["I want ___ water.","Here are ___ books.","Can I have ___?"],
-  would:["I ___ like that.","She ___ be happy.","___ you help me?"],
-  could:["I ___ do it!","She ___ run fast.","___ you help?"],
-  very:["I am ___ happy.","It is ___ big.","She is ___ kind."],
-  when:["___ is lunch?","___ can we go?","I know ___ to stop."],
-  your:["Is this ___ book?","I like ___ dog.","What is ___ name?"],
-  been:["I have ___ good.","She has ___ here.","We have ___ playing."],
-  about:["Tell me ___ it.","What is it ___?","I know ___ dogs."],
-  each:["We ___ get one.","Give ___ kid a toy.","I read ___ book."],
-  into:["Jump ___ the pool!","Go ___ the house.","Look ___ my eyes."],
-  because:["I am happy ___ you are here.","I ran ___ it was fun.","She smiled ___ she won."],
-  before:["Wash hands ___ you eat.","I was here ___ you.","Read ___ bed."],
-  after:["We play ___ school.","I eat ___ I run.","Come ___ me."],
-  again:["Do it ___!","Play ___!","Say it ___."],
-  little:["A ___ bird sang.","I have a ___ dog.","The ___ cat slept."],
-  people:["Many ___ came.","Nice ___ help.","I like ___."],
-  around:["Run ___ the tree.","Look ___!","We walk ___ the park."],
-  friend:["You are my ___.","My ___ is nice.","A good ___ helps."],
-  house:["My ___ is big.","Come to my ___.","The ___ is blue."],
-  school:["I go to ___.","I like ___.","___ is fun."],
-};
-
-const BADGES = [
-  {name:"Grass Badge",emoji:"🌿"},{name:"Thunder Badge",emoji:"⚡"},
-  {name:"Cascade Badge",emoji:"🌊"},{name:"Volcano Badge",emoji:"🔥"},
-  {name:"Champion Badge",emoji:"🌟"}
-];
-
-const CORRECT_MSGS = ["It's super effective! 💥","Critical hit! 🎯","A wild success appeared!","Your word power is rising! 📈","Trainer level UP! 🆙","That's the right move!"];
-const WRONG_MSGS = ["It missed! Try again, Trainer!","Not very effective... one more try!","The wild word dodged! Try again!","Keep battling, Trainer! 💪"];
-
-// ─── HELPERS ──────────────────────────────────────────────────────
-function shuffle(a) { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
-function pick(a) { return a[Math.floor(Math.random()*a.length)]; }
-function $(s,p) { return (p||document).querySelector(s); }
-function $$(s,p) { return [...(p||document).querySelectorAll(s)]; }
-const allWords = WORLDS.flatMap(w=>w.words);
-
-function getDistractors(correct, count=3) {
-  return shuffle(allWords.filter(w=>w!==correct)).slice(0,count);
-}
-
-// ─── SPEECH ───────────────────────────────────────────────────────
-function speak(text) {
-  if (!('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  const go = () => {
-    const voices = speechSynthesis.getVoices();
-    const u = new SpeechSynthesisUtterance(text);
-    const preferred = ["Siri Voice 4","Siri","Samantha","Karen","Daniel","Moira","Tessa",
-      "Google US English","Google UK English Female","Microsoft Jenny","Microsoft Zira"];
-    let best = null;
-    for (const n of preferred) { const m=voices.find(v=>v.name.includes(n)); if(m){best=m;break;} }
-    if (!best) best = voices.find(v=>v.lang.startsWith('en'));
-    if (best) u.voice = best;
-    u.lang='en-US'; u.rate=0.78; u.pitch=1.0; u.volume=1.0;
-    speechSynthesis.speak(u);
-  };
-  const v = speechSynthesis.getVoices();
-  if (v.length>0) go(); else speechSynthesis.onvoiceschanged=()=>go();
-}
-
-// ─── PERSISTENCE ──────────────────────────────────────────────────
-const SAVE_KEY = 'pokemon-word-trainer-v2';
-const DEFAULT = { totalStars:0, streak:0, bestStreak:0, badges:[], worldProgress:{}, masteredWords:{}, completedWorlds:[] };
-
-function loadState() {
-  try { const d=localStorage.getItem(SAVE_KEY); return d?{...DEFAULT,...JSON.parse(d)}:{...DEFAULT}; }
-  catch { return {...DEFAULT}; }
-}
-function saveState(s) {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch {}
-}
-
-let state = loadState();
-
-// ─── GAME STATE ───────────────────────────────────────────────────
-let currentWorldId = null;
-let actType = null;
-let actWords = [];
-let wordIdx = 0;
-let attempts = 0;
-let actScore = 0;
-let selLetters = [];
-let letterPool = [];
-let sentData = null;
-let feedbackTimeout = null;
-let currentOptions = null; // store shuffled options
-
-// ─── RENDERING HELPERS ────────────────────────────────────────────
-function creatureSVG(id, size=120) {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 200 200"><use href="#${id}"/></svg>`;
-}
-function pokeballSVG(size=40, color='#E53935') {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100">
-    <circle cx="50" cy="50" r="48" fill="${color}" stroke="#333" stroke-width="4"/>
-    <rect x="2" y="47" width="96" height="6" fill="#333"/>
-    <path d="M2 50 A48 48 0 0 1 98 50" fill="white" stroke="#333" stroke-width="4" transform="scale(1,-1) translate(0,-100)"/>
-    <rect x="2" y="47" width="96" height="6" fill="#333"/>
-    <circle cx="50" cy="50" r="16" fill="white" stroke="#333" stroke-width="4"/>
-    <circle cx="50" cy="50" r="8" fill="#333"/>
-  </svg>`;
-}
-function hpBar(value, max, color, label='') {
-  const pct = Math.min(100, (value/max)*100);
-  return `<div class="hp-bar-wrap">
-    ${label ? `<div class="hp-bar-label">${label}</div>` : ''}
-    <div class="hp-bar-track"><div class="hp-bar-fill" style="width:${pct}%;background:linear-gradient(180deg,${color},${color}cc)"></div></div>
-  </div>`;
-}
-function confetti(color) {
-  const colors = [color,'#FFD700','#FF6B6B','#4FC3F7','#81C784'];
-  let html = '';
-  for (let i=0;i<25;i++) {
-    const c = colors[Math.floor(Math.random()*colors.length)];
-    const sz = 8+Math.random()*14;
-    const br = Math.random()>0.5?'50%':'3px';
-    html += `<div class="confetti-piece" style="left:${Math.random()*100}%;top:${Math.random()*60}%;width:${sz}px;height:${sz}px;background:${c};border-radius:${br};animation-delay:${Math.random()*0.5}s;animation-duration:${1+Math.random()*1.5}s"></div>`;
-  }
-  return html;
-}
-
-// ─── SCREENS ──────────────────────────────────────────────────────
-function showScreen(id) {
-  $$('.screen').forEach(s => s.classList.remove('active'));
-  const el = $(`#screen-${id}`);
-  if (el) { el.classList.add('active'); }
-}
-
-function renderTitle() {
-  const el = $('#screen-title');
-  const hasProg = state.totalStars > 0;
-  el.innerHTML = `
-    <div style="flex:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#1a1a2e,#16213e,#0f3460);padding:20px;position:relative;overflow:hidden">
-      <div style="position:absolute;inset:0;overflow:hidden;opacity:0.05">
-        ${[...Array(6)].map((_,i)=>`<div style="position:absolute;left:${10+i*16}%;top:${20+(i%3)*25}%;animation:float ${3+i*0.5}s ease-in-out infinite;animation-delay:${i*0.3}s">${pokeballSVG(40+i*12)}</div>`).join('')}
-      </div>
-      <div style="text-align:center;animation:fadeIn 0.8s ease-out;position:relative;z-index:1">
-        <div style="animation:bounce 2s ease infinite;margin-bottom:20px">${pokeballSVG(100)}</div>
-        <h1 class="fredoka" style="font-size:clamp(36px,9vw,64px);color:#FFD700;text-shadow:0 0 40px rgba(255,215,0,0.4),0 4px 12px rgba(0,0,0,0.5);margin-bottom:4px;line-height:1.2">Pokémon</h1>
-        <h2 class="fredoka" style="font-size:clamp(24px,6vw,40px);color:white;text-shadow:0 2px 8px rgba(0,0,0,0.5);font-weight:500;margin-bottom:8px">Word Trainer</h2>
-        <p style="font-size:clamp(14px,3.5vw,18px);color:rgba(255,255,255,0.6);margin-bottom:32px">Gotta read 'em all!</p>
-        <button class="btn" onclick="goWorldSelect()" style="background:linear-gradient(135deg,#E53935,#FF6F00);font-size:clamp(20px,4.5vw,28px);padding:18px 48px;box-shadow:0 6px 30px rgba(229,57,53,0.4)">
-          ${hasProg ? 'Continue!' : 'I Choose You!'}
-        </button>
-        ${hasProg ? `<div style="color:rgba(255,255,255,0.5);margin-top:20px;font-size:clamp(13px,3vw,16px)">⭐ ${state.totalStars} stars · 🏅 ${state.badges.length} badges · ${state.completedWorlds.length}/5 caught</div>` : ''}
-      </div>
-    </div>`;
-  showScreen('title');
-}
-
-function goWorldSelect() {
-  renderWorldSelect();
-  showScreen('worldselect');
-}
-
-function renderWorldSelect() {
-  const el = $('#screen-worldselect');
-  const completed = state.completedWorlds;
-  el.innerHTML = `
-    <div style="flex:1;background:linear-gradient(180deg,#f5f5f5,#e8e8e8);padding:20px;padding-bottom:80px">
-      <div style="max-width:500px;margin:0 auto">
-        <!-- Trainer card -->
-        <div style="background:linear-gradient(135deg,#1a1a2e,#16213e);border-radius:20px;padding:20px;margin-bottom:20px;color:white;display:flex;align-items:center;justify-content:space-between;box-shadow:0 8px 32px rgba(0,0,0,0.15)">
-          <div>
-            <div class="fredoka" style="font-size:clamp(18px,4vw,22px);font-weight:700">Pokémon Trainer</div>
-            <div style="font-size:13px;color:rgba(255,255,255,0.6);margin-top:4px">⭐ ${state.totalStars} stars · 🔥 Best: ${state.bestStreak}</div>
-          </div>
-          <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:120px">
-            ${BADGES.map((b,i)=>`<span style="font-size:20px;opacity:${completed.includes(i+1)?1:0.2}">${b.emoji}</span>`).join('')}
-          </div>
-        </div>
-
-        <!-- Pokédex bar -->
-        <div style="background:white;border-radius:16px;padding:12px 16px;margin-bottom:20px;box-shadow:0 2px 12px rgba(0,0,0,0.06);display:flex;align-items:center;gap:12px;border:2px solid #e0e0e0">
-          <div style="font-size:24px">📖</div>
-          <div style="flex:1">${hpBar(completed.length, 5, '#4CAF50', 'POKÉDEX')}</div>
-          <div class="fredoka" style="font-size:16px;color:#333">${completed.length}/5</div>
-        </div>
-
-        <!-- World list -->
-        ${WORLDS.map((w,idx) => {
-          const unlocked = idx===0 || completed.includes(WORLDS[idx-1].id);
-          const done = completed.includes(w.id);
-          const progress = (state.worldProgress[w.id]||[]).length;
-          return `
-          <button ${unlocked?'':'disabled'} onclick="goActivitySelect(${w.id})" style="width:100%;padding:16px;margin-bottom:12px;border-radius:20px;border:${done?`3px solid ${w.color}`:`3px solid ${unlocked?'#ddd':'#eee'}`};background:${unlocked?'white':'#f5f5f5'};display:flex;align-items:center;gap:14px;text-align:left;box-shadow:${done?`0 4px 20px ${w.color}22`:unlocked?'0 4px 16px rgba(0,0,0,0.06)':'none'}">
-            <div style="width:64px;height:64px;flex-shrink:0;border-radius:16px;background:${done?w.bg:`${w.color}11`};display:flex;align-items:center;justify-content:center;border:2px solid ${done?w.color:'#eee'}">
-              ${unlocked ? creatureSVG(w.creatureId, done?56:48) : '🔒'}
-            </div>
-            <div style="flex:1;min-width:0">
-              <div class="fredoka" style="font-size:clamp(15px,3.5vw,18px);font-weight:700;color:${unlocked?'#333':'#999'};display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                ${w.name}
-                <span style="font-size:11px;padding:2px 8px;border-radius:10px;background:${w.color}22;color:${w.color};font-weight:600">${w.type}</span>
-              </div>
-              <div style="font-size:clamp(11px,2.5vw,13px);color:#999;margin-top:2px">
-                ${done ? `${w.creature} caught!` : unlocked ? `${progress}/3 battles won · Catch ${w.creature}!` : 'Complete previous route'}
-              </div>
-            </div>
-            ${done ? `<div style="font-size:24px;flex-shrink:0">✅</div>` : ''}
-          </button>`;
-        }).join('')}
-
-        <!-- Parent toggle -->
-        <button onclick="toggleParent()" style="background:none;color:#bbb;font-size:13px;margin-top:8px;font-family:'Nunito',sans-serif">👤 Parent Dashboard</button>
-        <div id="parent-panel" style="display:none"></div>
-      </div>
-    </div>`;
-}
-
-function toggleParent() {
-  const panel = $('#parent-panel');
-  if (panel.style.display === 'none') {
-    renderParentPanel();
-    panel.style.display = 'block';
-  } else {
-    panel.style.display = 'none';
-  }
-}
-
-function renderParentPanel() {
-  const mastered = Object.entries(state.masteredWords).filter(([,v])=>v>=3).map(([k])=>k);
-  const practicing = Object.entries(state.masteredWords).filter(([,v])=>v<3).map(([k])=>k);
-  const completed = state.completedWorlds;
-
-  $('#parent-panel').innerHTML = `
-    <div style="background:white;border-radius:16px;padding:20px;margin-top:12px;box-shadow:0 2px 12px rgba(0,0,0,0.06);border:2px solid #e0e0e0">
-      <h3 class="fredoka" style="font-size:18px;margin-bottom:12px">📊 Trainer Stats</h3>
-      <div style="font-size:14px;color:#555;line-height:2">
-        <div>⭐ Total Stars: ${state.totalStars}</div>
-        <div>🔥 Best Streak: ${state.bestStreak}</div>
-        <div>🏅 Badges: ${state.badges.length}/5</div>
-        <div>📖 Words Practiced: ${Object.keys(state.masteredWords).length}/50</div>
-        <div style="margin-top:8px;font-weight:700">Mastered (3+ correct):</div>
-        <div style="color:#4CAF50">${mastered.join(', ')||'None yet'}</div>
-        <div style="margin-top:4px;font-weight:700">Needs Practice:</div>
-        <div style="color:#f44336">${practicing.join(', ')||'—'}</div>
-      </div>
-
-      <h3 class="fredoka" style="font-size:16px;margin:20px 0 12px">🎮 Mark Sections Complete</h3>
-      ${WORLDS.map(w => {
-        const done = completed.includes(w.id);
-        return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
-          <div style="width:36px;height:36px;flex-shrink:0">${creatureSVG(w.creatureId,36)}</div>
-          <span class="fredoka" style="flex:1;font-size:14px;color:#555">${w.name}</span>
-          ${done
-            ? `<button onclick="parentUnmark(${w.id})" style="background:#eee;color:#999;font-size:12px;padding:6px 14px;border-radius:10px;font-family:'Fredoka',sans-serif">Unmark ✅</button>`
-            : `<button onclick="parentMark(${w.id})" style="background:${w.color};color:white;font-size:12px;padding:6px 14px;border-radius:10px;font-family:'Fredoka',sans-serif">Mark Done</button>`
-          }
-        </div>`;
-      }).join('')}
-
-      <div style="margin-top:20px;border-top:1px solid #eee;padding-top:16px">
-        <button id="reset-btn" onclick="resetStep1()" class="btn" style="background:#f44336;font-size:14px;padding:8px 20px">Reset All Progress</button>
-        <button id="reset-cancel" onclick="resetCancel()" class="btn" style="background:#999;font-size:14px;padding:8px 20px;margin-left:8px;display:none">Cancel</button>
-      </div>
-    </div>`;
-}
-
-function parentMark(worldId) {
-  if (!state.completedWorlds.includes(worldId)) {
-    state.completedWorlds.push(worldId);
-    if (!state.worldProgress[worldId]) state.worldProgress[worldId] = [];
-    state.worldProgress[worldId] = ['race','spell','sentence'];
-    state.badges.push(BADGES[worldId-1].name);
-    saveState(state);
-    renderWorldSelect();
-    toggleParent(); // re-show
-  }
-}
-
-function parentUnmark(worldId) {
-  state.completedWorlds = state.completedWorlds.filter(id=>id!==worldId);
-  state.worldProgress[worldId] = [];
-  state.badges = state.badges.filter(b=>b!==BADGES[worldId-1].name);
-  saveState(state);
-  renderWorldSelect();
-  toggleParent();
-}
-
-let resetConfirm = false;
-function resetStep1() {
-  if (!resetConfirm) {
-    resetConfirm = true;
-    $('#reset-btn').textContent = "Yes, Delete Everything!";
-    $('#reset-btn').style.background = "#b71c1c";
-    $('#reset-cancel').style.display = 'inline-block';
-  } else {
-    state = {...DEFAULT};
-    saveState(state);
-    resetConfirm = false;
-    renderWorldSelect();
-  }
-}
-function resetCancel() {
-  resetConfirm = false;
-  $('#reset-btn').textContent = "Reset All Progress";
-  $('#reset-btn').style.background = "#f44336";
-  $('#reset-cancel').style.display = 'none';
-}
-
-// ─── ACTIVITY SELECT ──────────────────────────────────────────────
-function goActivitySelect(worldId) {
-  currentWorldId = worldId;
-  renderActivitySelect();
-  showScreen('actselect');
-}
-
-function renderActivitySelect() {
-  const w = WORLDS.find(x=>x.id===currentWorldId);
-  const done = state.worldProgress[w.id] || [];
-  const acts = [
-    {type:'race',name:'Word Battle',desc:'A wild word appears — catch it!',emoji:'⚔️',color:'#FF6B6B'},
-    {type:'spell',name:'Letter Attack',desc:'Spell the word letter by letter!',emoji:'🔤',color:'#4FC3F7'},
-    {type:'sentence',name:'Pokédex Entry',desc:'Complete the sentence!',emoji:'📖',color:'#81C784'},
-  ];
-  const el = $('#screen-actselect');
-  el.innerHTML = `
-    <div style="flex:1;background:${w.bg};padding:20px">
-      <div style="max-width:500px;margin:0 auto">
-        <button onclick="goWorldSelect()" style="background:none;font-size:14px;color:#777;margin-bottom:12px;font-family:'Nunito',sans-serif">← Back to Map</button>
-        
-        <!-- Creature showcase -->
-        <div class="creature-card" style="margin-bottom:20px;border:3px solid ${w.color}22;box-shadow:0 4px 24px ${w.color}22">
-          <div style="width:140px;height:140px;margin:0 auto 8px;animation:bounce 3s ease infinite">
-            ${creatureSVG(w.creatureId, 140)}
-          </div>
-          <h2 class="fredoka" style="font-size:clamp(24px,5.5vw,32px);color:${w.color};margin-bottom:4px">${w.creature}</h2>
-          <div class="type-badge" style="background:${w.color};margin-bottom:4px">${w.type} Type</div>
-          <div style="font-size:13px;color:#888;margin-bottom:4px">${w.name}</div>
-          <p style="color:#888;font-size:14px;margin-bottom:12px">Win all 3 battles to catch <strong>${w.creature}</strong>!</p>
-          ${hpBar(done.length, 3, w.color, 'CATCH PROGRESS')}
-        </div>
-
-        ${acts.map(a => {
-          const isDone = done.includes(a.type);
-          return `<button onclick="startActivity('${a.type}')" style="width:100%;padding:18px 20px;margin-bottom:12px;border-radius:20px;border:${isDone?`3px solid ${a.color}`:'3px solid #eee'};background:white;display:flex;align-items:center;gap:16px;text-align:left;box-shadow:0 4px 16px rgba(0,0,0,0.05)">
-            <div style="width:44px;height:44px;border-radius:50%;background:${isDone?a.color:a.color+'22'};display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${isDone?'✅':a.emoji}</div>
-            <div>
-              <div class="fredoka" style="font-size:clamp(15px,3.5vw,18px);font-weight:700;color:#333">${a.name}</div>
-              <div style="font-size:clamp(11px,2.5vw,13px);color:#999">${a.desc}</div>
-            </div>
-          </button>`;
-        }).join('')}
-      </div>
-    </div>`;
-}
-
-// ─── ACTIVITY ─────────────────────────────────────────────────────
-function startActivity(type) {
-  const w = WORLDS.find(x=>x.id===currentWorldId);
-  actType = type;
-  actWords = shuffle(w.words);
-  wordIdx = 0;
-  attempts = 0;
-  actScore = 0;
-  selLetters = [];
-  currentOptions = null;
-  if (type==='spell') setupSpell(actWords[0]);
-  if (type==='sentence') setupSentence(actWords[0]);
-  if (type==='race') currentOptions = shuffle([actWords[0], ...getDistractors(actWords[0])]);
-  renderActivity();
-  showScreen('activity');
-}
-
-function setupSpell(word) {
-  const letters = word.split('');
-  const extras = 'abcdefghijklmnoprstuvwy'.split('').filter(l=>!letters.includes(l));
-  const pool = [...letters, ...shuffle(extras).slice(0, Math.min(3, Math.max(1, 5-letters.length)))];
-  letterPool = shuffle(pool);
-  selLetters = [];
-}
-
-function setupSentence(word) {
-  const sents = SENTENCES[word] || ['I can ___ it.'];
-  const sent = pick(sents);
-  sentData = { sentence: sent, options: shuffle([word, ...getDistractors(word, 2)]), correct: word };
-}
-
-function renderActivity() {
-  const w = WORLDS.find(x=>x.id===currentWorldId);
-  const word = actWords[wordIdx];
-  const el = $('#screen-activity');
-
-  let content = '';
-  if (actType==='race') content = renderRace(w, word);
-  else if (actType==='spell') content = renderSpell(w, word);
-  else if (actType==='sentence') content = renderSentenceUI(w, word);
-
-  el.innerHTML = `
-    <div style="flex:1;background:${w.bg};padding:20px">
-      <div style="max-width:500px;margin:0 auto">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-          <button onclick="goActivitySelect(${w.id})" style="background:none;font-size:14px;color:#777;font-family:'Nunito',sans-serif">← Run Away</button>
-          <div class="fredoka" style="font-size:14px;color:#777">⭐ ${state.totalStars} · 🔥 ${state.streak}</div>
-        </div>
-        <!-- HP bar with creature -->
-        <div style="background:white;border-radius:16px;padding:12px 16px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,0.05);border:2px solid ${w.color}22;display:flex;align-items:center;gap:12px">
-          <div style="width:40px;height:40px;flex-shrink:0">${creatureSVG(w.creatureId, 40)}</div>
-          <div style="flex:1">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-              <span class="fredoka" style="font-size:13px;color:#555">Wild ${w.creature}</span>
-              <span style="font-size:12px;color:#999">${wordIdx+1}/${actWords.length}</span>
-            </div>
-            ${hpBar(wordIdx, actWords.length, w.color)}
-          </div>
-        </div>
-        <div id="feedback-area"></div>
-        ${content}
-      </div>
-    </div>`;
-}
-
-function renderRace(w, word) {
-  if (!currentOptions || !currentOptions.includes(word)) {
-    currentOptions = shuffle([word, ...getDistractors(word)]);
-  }
-  return `
-    <div style="text-align:center">
-      <div class="fredoka" style="font-size:14px;color:#888;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px">A wild word appeared!</div>
-      <div style="background:white;border-radius:20px;padding:24px;margin-bottom:24px;box-shadow:0 4px 24px ${w.color}22;border:3px solid ${w.color}33">
-        <div style="margin-bottom:16px">${pokeballSVG(48, w.color)}</div>
-        <button class="btn" onclick="speak('${word}')" style="background:${w.color};font-size:clamp(20px,5vw,28px);padding:16px 36px;box-shadow:0 4px 20px ${w.color}44">🔊 Hear It!</button>
-      </div>
-      <div class="fredoka" style="font-size:14px;color:#888;margin-bottom:12px">Choose your attack!</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:400px;margin:0 auto">
-        ${currentOptions.map(opt => `<button class="word-btn" onclick="answerRace('${opt}','${word}')" style="border-color:${w.color}33">${opt}</button>`).join('')}
-      </div>
-    </div>`;
-}
-
-function renderSpell(w, word) {
-  return `
-    <div style="text-align:center">
-      <div class="fredoka" style="font-size:14px;color:#888;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px">Use letter attack!</div>
-      <button class="btn" onclick="speak('${word}')" style="background:${w.color};font-size:clamp(18px,4vw,24px);padding:12px 28px;margin-bottom:20px;box-shadow:0 4px 20px ${w.color}44">🔊 Hear It!</button>
-      <div style="display:flex;justify-content:center;gap:8px;margin-bottom:20px;flex-wrap:wrap">
-        ${word.split('').map((_,i) => `<div class="letter-slot ${selLetters[i]?'filled':''}" style="color:${w.color};${selLetters[i]?`border-color:${w.color};background:${w.color}12;box-shadow:0 0 12px ${w.color}33`:''}">${selLetters[i]||''}</div>`).join('')}
-      </div>
-      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
-        ${letterPool.map((l,i) => {
-          const used = selLetters.filter(x=>x===l).length >= letterPool.filter(x=>x===l).length;
-          return `<button class="letter-btn" ${used?'disabled':''} onclick="answerSpell('${l}','${word}')" style="border-color:${used?'#eee':w.color+'44'}">${l}</button>`;
-        }).join('')}
-      </div>
-      ${selLetters.length > 0 ? `<button onclick="resetSpell('${word}')" style="background:#eee;color:#777;font-size:14px;padding:8px 20px;border-radius:12px;margin-top:16px">↩ Reset</button>` : ''}
-    </div>`;
-}
-
-function renderSentenceUI(w, word) {
-  if (!sentData) return '';
-  const parts = sentData.sentence.split('___');
-  return `
-    <div style="text-align:center">
-      <div class="fredoka" style="font-size:14px;color:#888;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px">Complete the Pokédex entry!</div>
-      <button class="btn" onclick="speak('${sentData.sentence.replace('___',sentData.correct)}')" style="background:${w.color};font-size:clamp(16px,3.5vw,20px);padding:12px 28px;margin-bottom:20px;box-shadow:0 4px 20px ${w.color}44">🔊 Hear It!</button>
-      <div class="fredoka" style="font-size:clamp(22px,5vw,30px);color:#333;margin:16px 0 24px;line-height:1.6;padding:24px;background:white;border-radius:20px;box-shadow:0 4px 24px ${w.color}22;border:3px solid ${w.color}22">
-        ${parts[0]}<span style="display:inline-block;min-width:clamp(60px,15vw,100px);border-bottom:4px dashed ${w.color};margin:0 6px;color:${w.color};font-weight:700">?</span>${parts[1]}
-      </div>
-      <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
-        ${sentData.options.map(opt => `<button class="word-btn" onclick="answerSentence('${opt}')" style="border-color:${w.color}33;font-size:clamp(20px,5vw,28px);padding:16px 28px">${opt}</button>`).join('')}
-      </div>
-    </div>`;
-}
-
-// ─── ANSWERS ──────────────────────────────────────────────────────
-function showFeedback(type, msg) {
-  if (feedbackTimeout) clearTimeout(feedbackTimeout);
-  const area = $('#feedback-area');
-  if (area) area.innerHTML = `<div class="feedback ${type}">${msg}</div>`;
-}
-
-function clearFeedback() {
-  const area = $('#feedback-area');
-  if (area) area.innerHTML = '';
-}
-
-function onCorrect(word) {
-  const newStreak = (state.streak||0) + 1;
-  const sv = attempts===0 ? 1 : 0.5;
-  state.totalStars += sv;
-  state.streak = newStreak;
-  state.bestStreak = Math.max(newStreak, state.bestStreak);
-  if (!state.masteredWords[word]) state.masteredWords[word] = 0;
-  state.masteredWords[word]++;
-  saveState(state);
-  actScore += sv;
-
-  showFeedback('correct', pick(CORRECT_MSGS));
-
-  // Streak celebration
-  if (newStreak > 0 && newStreak % 5 === 0) {
-    showStreakBurst();
-  }
-
-  feedbackTimeout = setTimeout(() => {
-    clearFeedback();
-    attempts = 0;
-    if (wordIdx+1 < actWords.length) {
-      wordIdx++;
-      const next = actWords[wordIdx];
-      currentOptions = null;
-      if (actType==='spell') setupSpell(next);
-      if (actType==='sentence') setupSentence(next);
-      if (actType==='race') currentOptions = shuffle([next, ...getDistractors(next)]);
-      renderActivity();
-    } else {
-      finishActivity();
-    }
-  }, 1200);
-}
-
-function onWrong() {
-  state.streak = 0;
-  saveState(state);
-  attempts++;
-  showFeedback('wrong', pick(WRONG_MSGS));
-  feedbackTimeout = setTimeout(() => clearFeedback(), 1000);
-}
-
-function answerRace(opt, word) {
-  if (opt===word) onCorrect(word); else onWrong();
-}
-
-function answerSpell(letter, word) {
-  selLetters.push(letter);
-  const target = word.split('');
-  if (target[selLetters.length-1] !== letter) {
-    onWrong();
-    setTimeout(() => {
-      selLetters.pop();
-      renderActivity();
-    }, 500);
-    return;
-  }
-  if (selLetters.join('') === word) {
-    onCorrect(word);
-  } else {
-    renderActivity();
-  }
-}
-
-function resetSpell(word) {
-  selLetters = [];
-  renderActivity();
-}
-
-function answerSentence(opt) {
-  if (opt===sentData.correct) onCorrect(sentData.correct); else onWrong();
-}
-
-function showStreakBurst() {
-  let burst = document.createElement('div');
-  burst.className = 'overlay';
-  burst.style.pointerEvents = 'none';
-  burst.style.zIndex = '200';
-  burst.style.animation = 'streakPulse 2.5s forwards';
-  burst.innerHTML = `<div style="text-align:center"><div class="fredoka" style="font-size:clamp(28px,6vw,48px);font-weight:900;color:#FFD700;text-shadow:0 0 40px rgba(255,215,0,0.8),0 4px 8px rgba(0,0,0,0.3)">⚡ SUPER EFFECTIVE! ⚡<br><span style="font-size:clamp(16px,3vw,24px)">5 in a row! Power maxed!</span></div></div>`;
-  document.body.appendChild(burst);
-  setTimeout(() => burst.remove(), 2600);
-}
-
-// ─── FINISH ───────────────────────────────────────────────────────
-function finishActivity() {
-  const w = WORLDS.find(x=>x.id===currentWorldId);
-  if (!state.worldProgress[w.id]) state.worldProgress[w.id] = [];
-  if (!state.worldProgress[w.id].includes(actType)) state.worldProgress[w.id].push(actType);
-  const justDone = state.worldProgress[w.id].length >= 3 && !state.completedWorlds.includes(w.id);
-  if (justDone) {
-    state.completedWorlds.push(w.id);
-    state.badges.push(BADGES[w.id-1].name);
-  }
-  saveState(state);
-  renderActivityDone(w, justDone);
-  showScreen('actdone');
-}
-
-function renderActivityDone(w, justCaught) {
-  const el = $('#screen-actdone');
-  el.innerHTML = `
-    <div style="flex:1;background:${w.bg};display:flex;align-items:center;justify-content:center;padding:20px;position:relative">
-      ${confetti(w.color)}
-      <div style="text-align:center;background:white;border-radius:24px;padding:clamp(24px,5vw,40px);max-width:420px;width:100%;box-shadow:0 8px 40px ${w.color}22;animation:fadeIn 0.6s ease-out;border:3px solid ${w.color}22">
-        <div style="margin-bottom:12px">${pokeballSVG(56, w.color)}</div>
-        <h2 class="fredoka" style="font-size:clamp(22px,5vw,30px);color:${w.color};margin-bottom:8px">Battle Won!</h2>
-        <p style="color:#777;font-size:clamp(15px,3.5vw,18px);margin-bottom:4px">You earned ⭐ ${actScore} stars!</p>
-        <div style="font-size:13px;color:#999;margin-bottom:12px;padding:8px 16px;background:${w.color}11;border-radius:12px;display:inline-block">
-          ${(state.worldProgress[w.id]||[]).length}/3 battles in ${w.name}
-        </div>
-        <div style="margin:8px 0 16px">${hpBar((state.worldProgress[w.id]||[]).length, 3, w.color, 'CATCH PROGRESS')}</div>
-        <button class="btn" onclick="${justCaught ? `showCatchAnim(${w.id})` : `goActivitySelect(${w.id})`}" style="background:${w.color};font-size:clamp(16px,3.5vw,20px)">
-          ${justCaught ? `Catch ${w.creature}! 🎉` : 'Continue →'}
-        </button>
-      </div>
-    </div>`;
-}
-
-function showCatchAnim(worldId) {
-  const w = WORLDS.find(x=>x.id===worldId);
-  const overlay = document.createElement('div');
-  overlay.className = 'overlay overlay-dark';
-  overlay.style.zIndex = '300';
-  overlay.style.flexDirection = 'column';
-  overlay.style.gap = '24px';
-  overlay.innerHTML = `
-    <div style="animation:pokethrow 0.8s ease forwards, pokewobble 0.5s ease 1s 3">${pokeballSVG(120, w.color)}</div>
-    <div class="fredoka" style="font-size:28px;color:white;animation:fadeIn 0.5s ease 2.5s forwards;opacity:0">Gotcha!</div>`;
-  document.body.appendChild(overlay);
-  setTimeout(() => {
-    overlay.remove();
-    showCreatureReveal(w);
-  }, 3200);
-}
-
-function showCreatureReveal(w) {
-  const overlay = document.createElement('div');
-  overlay.className = 'overlay overlay-dark';
-  overlay.style.zIndex = '300';
-  overlay.innerHTML = `
-    ${confetti(w.color)}
-    <div style="background:white;border-radius:24px;padding:clamp(24px,5vw,48px);text-align:center;max-width:420px;width:100%;animation:popIn 0.6s ease-out;box-shadow:0 0 80px ${w.color}66;border:3px solid ${w.color}44">
-      <div class="fredoka" style="font-size:14px;color:#999;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">Wild Pokémon Caught!</div>
-      <div style="width:160px;height:160px;margin:12px auto;animation:bounce 1s ease infinite">
-        ${creatureSVG(w.creatureId, 160)}
-      </div>
-      <h2 class="fredoka" style="font-size:clamp(28px,6vw,40px);color:${w.color};margin-bottom:4px;text-shadow:0 2px 8px ${w.color}44">${w.creature}</h2>
-      <div class="type-badge" style="background:${w.color};margin-bottom:16px">${w.type} Type</div>
-      <div class="fredoka" style="font-size:clamp(18px,4vw,24px);margin:16px 0;padding:16px;background:${w.color}11;border-radius:16px;border:2px solid ${w.color}22">
-        🏅 You earned the ${BADGES[w.id-1].emoji} <strong>${BADGES[w.id-1].name}</strong>!
-      </div>
-      <div class="fredoka" style="font-size:14px;color:#999;margin-bottom:16px">${w.creature} was added to your Pokédex!</div>
-      <button class="btn" onclick="this.closest('.overlay').remove();goWorldSelect()" style="background:${w.color};font-size:clamp(16px,3.5vw,20px)">Continue Adventure →</button>
-    </div>`;
-  document.body.appendChild(overlay);
-}
-
-// ─── INIT ─────────────────────────────────────────────────────────
-window.addEventListener('DOMContentLoaded', () => {
-  // Pre-load voices
-  if ('speechSynthesis' in window) speechSynthesis.getVoices();
-  renderTitle();
-});
-</script>
-
-<!-- Screen containers -->
 <div id="screen-title" class="screen active"></div>
 <div id="screen-worldselect" class="screen"></div>
 <div id="screen-actselect" class="screen"></div>
 <div id="screen-activity" class="screen"></div>
 <div id="screen-actdone" class="screen"></div>
 
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════════════
+const GAME1_WORLDS = [
+  {id:1,name:"Pallet Meadow",type:"Grass",color:"#4CAF50",bg:"#e8f5e9",creature:"Bulbasaur",cid:"c-bulbasaur",
+   words:["the","and","is","it","in","to","he","she","we","my"]},
+  {id:2,name:"Vermilion Gym",type:"Electric",color:"#F9A825",bg:"#fff8e1",creature:"Pikachu",cid:"c-pikachu",
+   words:["was","are","you","they","said","have","like","come","look","see"]},
+  {id:3,name:"Cerulean Cave",type:"Water",color:"#1E88E5",bg:"#e3f2fd",creature:"Squirtle",cid:"c-squirtle",
+   words:["what","where","there","this","that","from","with","will","make","play"]},
+  {id:4,name:"Cinnabar Island",type:"Fire",color:"#E53935",bg:"#fce4ec",creature:"Charmander",cid:"c-charmander",
+   words:["some","would","could","very","when","your","been","about","each","into"]},
+  {id:5,name:"Indigo Plateau",type:"Legendary",color:"#7B1FA2",bg:"#f3e5f5",creature:"Mewtwo",cid:"c-mewtwo",
+   words:["because","before","after","again","little","people","around","friend","house","school"]},
+];
+
+const GAME2_WORLDS = [
+  {id:1,name:"Viridian Forest",type:"Grass",color:"#388E3C",bg:"#e8f5e9",creature:"Ivysaur",cid:"c-ivysaur",
+   words:["know","show","right","light","bring","never","only","their","goes","which"]},
+  {id:2,name:"Power Plant",type:"Electric",color:"#F57F17",bg:"#fff8e1",creature:"Raichu",cid:"c-raichu",
+   words:["clean","funny","hold","small","carry","draw","pick","always","every","does"]},
+  {id:3,name:"Seafoam Islands",type:"Water",color:"#1565C0",bg:"#e3f2fd",creature:"Wartortle",cid:"c-wartortle",
+   words:["drink","eight","found","keep","much","own","start","try","warm","wish"]},
+  {id:4,name:"Victory Road",type:"Fire",color:"#C62828",bg:"#fce4ec",creature:"Charmeleon",cid:"c-charmeleon",
+   words:["better","begin","pull","seven","today","write","gave","upon","laugh","work"]},
+  {id:5,name:"Hall of Fame",type:"Legendary",color:"#6A1B9A",bg:"#f3e5f5",creature:"Mew",cid:"c-mew",
+   words:["brought","caught","enough","myself","shall","special","through","thought","together","without"]},
+];
+
+const GAME1_BADGES = [{name:"Grass Badge",e:"🌿"},{name:"Thunder Badge",e:"⚡"},{name:"Cascade Badge",e:"🌊"},{name:"Volcano Badge",e:"🔥"},{name:"Champion Badge",e:"🌟"}];
+const GAME2_BADGES = [{name:"Forest Badge",e:"🍃"},{name:"Dynamo Badge",e:"💡"},{name:"Wave Badge",e:"🐚"},{name:"Magma Badge",e:"🌋"},{name:"Legend Badge",e:"👑"}];
+
+const GAME1_ACTS = [
+  {type:"race",name:"Word Battle",desc:"A wild word appears — catch it!",emoji:"⚔️",color:"#FF6B6B"},
+  {type:"spell",name:"Letter Attack",desc:"Spell the word letter by letter!",emoji:"🔤",color:"#4FC3F7"},
+  {type:"sentence",name:"Pokédex Entry",desc:"Complete the sentence!",emoji:"📖",color:"#81C784"},
+];
+const GAME2_ACTS = [
+  {type:"rhyme",name:"Rhyme Catch",desc:"Which word rhymes? Listen carefully!",emoji:"🎵",color:"#AB47BC"},
+  {type:"scramble",name:"Word Scramble",desc:"Unscramble the wild word!",emoji:"🔀",color:"#26C6DA"},
+  {type:"truefalse",name:"Professor's Quiz",desc:"Is this sentence true or silly?",emoji:"🧑‍🔬",color:"#FFA726"},
+];
+
+// Sentence data for Game 1 fill-in-the-blank
+const G1_SENT = {
+  the:["I see ___ big dog.","Where is ___ ball?"],and:["Mom ___ Dad are here.","I like cats ___ dogs."],
+  is:["He ___ my friend.","It ___ a sunny day."],it:["I like ___!","Can you see ___?"],
+  in:["The cat is ___ the box.","I am ___ my room."],to:["I want ___ play.","We go ___ school."],
+  he:["___ is my brother.","___ can run fast."],she:["___ is my sister.","___ can sing well."],
+  we:["___ are friends.","___ like to play."],my:["This is ___ book.","I love ___ mom."],
+  was:["It ___ a fun day.","He ___ very happy."],are:["They ___ my friends.","You ___ so smart!"],
+  you:["I like ___!","Can ___ help me?"],they:["___ are playing.","___ like to run."],
+  said:["She ___ hello.","He ___ thank you."],have:["I ___ a pet.","We ___ fun!"],
+  like:["I ___ pizza.","Do you ___ dogs?"],come:["___ and play!","Can you ___ here?"],
+  look:["___ at the bird!","___ at me!"],see:["I ___ a star!","Can you ___ it?"],
+  what:["___ is that?","___ do you want?"],where:["___ is my toy?","___ are you?"],
+  there:["Look over ___!","___ is a cat."],this:["I like ___ game.","___ is fun!"],
+  that:["I like ___.","What is ___?"],from:["I am ___ home.","A gift ___ Mom."],
+  with:["Come ___ me.","Play ___ us."],will:["I ___ try.","She ___ help."],
+  make:["Let us ___ a cake.","I can ___ it!"],play:["I want to ___.","Can we ___?"],
+  some:["I want ___ water.","Can I have ___?"],would:["I ___ like that.","___ you help me?"],
+  could:["I ___ do it!","___ you help?"],very:["I am ___ happy.","It is ___ big."],
+  when:["___ is lunch?","___ can we go?"],your:["Is this ___ book?","What is ___ name?"],
+  been:["I have ___ good.","We have ___ playing."],about:["Tell me ___ it.","I know ___ dogs."],
+  each:["We ___ get one.","I read ___ book."],into:["Jump ___ the pool!","Go ___ the house."],
+  because:["I am happy ___ you are here.","She smiled ___ she won."],
+  before:["Wash hands ___ you eat.","Read ___ bed."],after:["We play ___ school.","Come ___ me."],
+  again:["Do it ___!","Say it ___."],little:["A ___ bird sang.","I have a ___ dog."],
+  people:["Many ___ came.","Nice ___ help."],around:["Run ___ the tree.","We walk ___ the park."],
+  friend:["You are my ___.","A good ___ helps."],house:["My ___ is big.","The ___ is blue."],
+  school:["I go to ___.","___ is fun."],
+};
+
+// Rhyme data for Game 2
+const RHYMES = {
+  know:{ans:"snow",wrong:["now","knee"]},show:{ans:"grow",wrong:["shoe","ship"]},
+  right:{ans:"night",wrong:["red","ring"]},light:{ans:"kite",wrong:["lip","let"]},
+  bring:{ans:"ring",wrong:["big","brag"]},never:{ans:"ever",wrong:["near","next"]},
+  only:{ans:"lonely",wrong:["open","one"]},their:{ans:"bear",wrong:["thin","then"]},
+  goes:{ans:"toes",wrong:["got","give"]},which:{ans:"rich",wrong:["when","what"]},
+  clean:{ans:"green",wrong:["clap","can"]},funny:{ans:"bunny",wrong:["fun","fog"]},
+  hold:{ans:"cold",wrong:["hop","hat"]},small:{ans:"ball",wrong:["sad","sit"]},
+  carry:{ans:"cherry",wrong:["car","come"]},draw:{ans:"saw",wrong:["did","day"]},
+  pick:{ans:"kick",wrong:["pat","pen"]},always:{ans:"hallways",wrong:["also","after"]},
+  every:{ans:"heavy",wrong:["even","ever"]},does:{ans:"buzz",wrong:["dog","day"]},
+  drink:{ans:"think",wrong:["drop","dark"]},eight:{ans:"late",wrong:["eat","egg"]},
+  found:{ans:"sound",wrong:["food","fire"]},keep:{ans:"sleep",wrong:["king","kid"]},
+  much:{ans:"such",wrong:["match","map"]},own:{ans:"bone",wrong:["on","one"]},
+  start:{ans:"part",wrong:["stop","sit"]},try:{ans:"fly",wrong:["trip","top"]},
+  warm:{ans:"farm",wrong:["worm","wall"]},wish:{ans:"fish",wrong:["was","with"]},
+  better:{ans:"letter",wrong:["bit","bat"]},begin:{ans:"win",wrong:["bag","big"]},
+  pull:{ans:"full",wrong:["pal","pill"]},seven:{ans:"heaven",wrong:["save","some"]},
+  today:{ans:"play",wrong:["told","took"]},write:{ans:"bite",wrong:["wet","wait"]},
+  gave:{ans:"cave",wrong:["give","gas"]},laugh:{ans:"half",wrong:["long","like"]},
+  brought:{ans:"thought",wrong:["bright","brown"]},caught:{ans:"taught",wrong:["cat","cut"]},
+  enough:{ans:"stuff",wrong:["end","even"]},through:{ans:"blue",wrong:["three","throw"]},
+  thought:{ans:"bought",wrong:["thick","this"]},together:{ans:"weather",wrong:["today","told"]},
+  without:{ans:"shout",wrong:["with","went"]},
+};
+
+// True/False sentences for Game 2
+const TF = {
+  know:[{s:"I know my own name.",t:true},{s:"A rock can know how to sing.",t:false}],
+  show:[{s:"I can show you my drawing.",t:true},{s:"A chair can show you a dance.",t:false}],
+  right:[{s:"Two plus two is the right answer.",t:true},{s:"Fish walk on the right side of the road.",t:false}],
+  light:[{s:"The sun gives us light.",t:true},{s:"Darkness is very light.",t:false}],
+  bring:[{s:"I will bring my lunch to school.",t:true},{s:"A cloud can bring you a sandwich.",t:false}],
+  never:[{s:"Fish can never fly like birds.",t:true},{s:"People never eat food.",t:false}],
+  only:[{s:"I have only one nose.",t:true},{s:"Cats have only ten legs.",t:false}],
+  their:[{s:"The kids love their mom.",t:true},{s:"Trees ride their bikes to work.",t:false}],
+  goes:[{s:"The bus goes to school.",t:true},{s:"A table goes swimming every day.",t:false}],
+  which:[{s:"Which color do you like best?",t:true},{s:"A pencil knows which way is up.",t:false}],
+  clean:[{s:"We clean our room before bed.",t:true},{s:"Mud makes your hands clean.",t:false}],
+  funny:[{s:"Jokes are funny.",t:true},{s:"Rocks tell funny stories.",t:false}],
+  hold:[{s:"I can hold a cup in my hand.",t:true},{s:"Water can hold a mountain.",t:false}],
+  small:[{s:"An ant is very small.",t:true},{s:"An elephant is small.",t:false}],
+  carry:[{s:"I can carry my backpack.",t:true},{s:"A feather can carry a house.",t:false}],
+  draw:[{s:"I like to draw pictures.",t:true},{s:"A fish can draw with crayons.",t:false}],
+  pick:[{s:"You can pick flowers in a garden.",t:true},{s:"The moon picks apples from trees.",t:false}],
+  always:[{s:"The sun always rises in the morning.",t:true},{s:"Dogs always fly to the moon.",t:false}],
+  every:[{s:"We eat breakfast every morning.",t:true},{s:"Every rock can talk to you.",t:false}],
+  does:[{s:"A bird does fly in the sky.",t:true},{s:"A book does jump off the shelf.",t:false}],
+  drink:[{s:"We drink water when thirsty.",t:true},{s:"Cars drink juice for breakfast.",t:false}],
+  eight:[{s:"A spider has eight legs.",t:true},{s:"A dog has eight tails.",t:false}],
+  found:[{s:"I found a penny on the ground.",t:true},{s:"The sky found a shoe under the bed.",t:false}],
+  keep:[{s:"I keep my toys in a box.",t:true},{s:"Rain keeps the sun in a jar.",t:false}],
+  much:[{s:"I love you very much.",t:true},{s:"A pencil costs very much money.",t:false}],
+  own:[{s:"I have my own toothbrush.",t:true},{s:"Fish own cars and drive to work.",t:false}],
+  start:[{s:"School starts in the morning.",t:true},{s:"Night starts when the sun comes up.",t:false}],
+  try:[{s:"I will try my best.",t:true},{s:"A chair can try to eat lunch.",t:false}],
+  warm:[{s:"The sun feels warm.",t:true},{s:"Ice cream is warm.",t:false}],
+  wish:[{s:"I wish upon a star.",t:true},{s:"Shoes wish they could eat cake.",t:false}],
+  better:[{s:"Practice makes you better.",t:true},{s:"Sleeping makes you a better swimmer right away.",t:false}],
+  begin:[{s:"Let us begin the game!",t:true},{s:"A rock can begin to cook dinner.",t:false}],
+  pull:[{s:"I pull the door to open it.",t:true},{s:"An ant can pull a house.",t:false}],
+  seven:[{s:"There are seven days in a week.",t:true},{s:"There are seven months in a day.",t:false}],
+  today:[{s:"Today is a good day.",t:true},{s:"Today happened last year.",t:false}],
+  write:[{s:"I write with a pencil.",t:true},{s:"A fish can write a letter.",t:false}],
+  gave:[{s:"Mom gave me a hug.",t:true},{s:"The wall gave me a high five.",t:false}],
+  upon:[{s:"Once upon a time is how stories start.",t:true},{s:"You sit upon the sky.",t:false}],
+  laugh:[{s:"Funny jokes make us laugh.",t:true},{s:"Sad movies make everyone laugh.",t:false}],
+  work:[{s:"Mom and Dad go to work.",t:true},{s:"Babies go to work every day.",t:false}],
+  brought:[{s:"She brought her lunch to school.",t:true},{s:"The rain brought a pizza to my house.",t:false}],
+  caught:[{s:"The cat caught a mouse.",t:true},{s:"The pillow caught a bus to school.",t:false}],
+  enough:[{s:"I ate enough food. I am full.",t:true},{s:"One drop of water is enough to fill a pool.",t:false}],
+  myself:[{s:"I tied my shoes by myself.",t:true},{s:"A baby can drive a car by myself.",t:false}],
+  shall:[{s:"Shall we go to the park?",t:true},{s:"A table shall run in a race.",t:false}],
+  special:[{s:"Your birthday is a special day.",t:true},{s:"Dirt is a special kind of candy.",t:false}],
+  through:[{s:"We walked through the door.",t:true},{s:"A fish swims through the sky.",t:false}],
+  thought:[{s:"I thought about my answer.",t:true},{s:"A shoe thought about its homework.",t:false}],
+  together:[{s:"We play together at recess.",t:true},{s:"The moon and sun are always together.",t:false}],
+  without:[{s:"I cannot see without my eyes.",t:true},{s:"Fish swim without water.",t:false}],
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════════════════════════
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=0|Math.random()*(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function pick(a){return a[0|Math.random()*a.length];}
+function $(s){return document.querySelector(s);}
+
+const CORRECT_MSGS=["It's super effective! 💥","Critical hit! 🎯","A wild success appeared!","Trainer level UP! 🆙","That's the right move!","Your power is rising! 📈"];
+const WRONG_MSGS=["It missed! Try again!","Not very effective... try again!","The wild word dodged!","Keep battling, Trainer! 💪"];
+
+function speak(text){
+  if(!('speechSynthesis' in window))return;
+  speechSynthesis.cancel();
+  const go=()=>{const v=speechSynthesis.getVoices(),u=new SpeechSynthesisUtterance(text);
+    const pr=["Siri Voice 4","Siri","Samantha","Karen","Daniel","Google US English","Google UK English Female","Microsoft Jenny","Microsoft Zira"];
+    let b=null;for(const n of pr){const m=v.find(x=>x.name.includes(n));if(m){b=m;break;}}
+    if(!b)b=v.find(x=>x.lang.startsWith('en'));if(b)u.voice=b;
+    u.lang='en-US';u.rate=0.78;u.pitch=1;u.volume=1;speechSynthesis.speak(u);};
+  const v=speechSynthesis.getVoices();if(v.length>0)go();else speechSynthesis.onvoiceschanged=go;
+}
+
+function cSVG(id,sz=120){return `<svg width="${sz}" height="${sz}" viewBox="0 0 200 200"><use href="#${id}"/></svg>`;}
+function pbSVG(sz=40,cl='#E53935'){
+  return `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="${cl}" stroke="#333" stroke-width="4"/><rect x="2" y="47" width="96" height="6" fill="#333"/><path d="M2 50A48 48 0 0 1 98 50" fill="#fff" stroke="#333" stroke-width="4" transform="scale(1,-1) translate(0,-100)"/><rect x="2" y="47" width="96" height="6" fill="#333"/><circle cx="50" cy="50" r="16" fill="#fff" stroke="#333" stroke-width="4"/><circle cx="50" cy="50" r="8" fill="#333"/></svg>`;
+}
+function hpB(v,mx,cl,lbl=''){const p=Math.min(100,v/mx*100);return `<div class="hp-wrap">${lbl?`<div class="hp-lbl">${lbl}</div>`:''}<div class="hp-trk"><div class="hp-fill" style="width:${p}%;background:linear-gradient(180deg,${cl},${cl}cc)"></div></div></div>`;}
+function confetti(cl){const cs=[cl,'#FFD700','#FF6B6B','#4FC3F7','#81C784'];let h='';for(let i=0;i<25;i++){const c=cs[0|Math.random()*cs.length],s=8+Math.random()*14,br=Math.random()>.5?'50%':'3px';h+=`<div class="conf" style="left:${Math.random()*100}%;top:${Math.random()*60}%;width:${s}px;height:${s}px;background:${c};border-radius:${br};animation-delay:${Math.random()*.5}s;animation-duration:${1+Math.random()*1.5}s"></div>`;}return h;}
+function getDistractors(correct,pool,count=3){return shuffle(pool.filter(w=>w!==correct)).slice(0,count);}
+
+// ═══════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════
+const SAVE_KEY='poke-word-trainer-v3';
+const DFLT={totalStars:0,streak:0,bestStreak:0,badges:[],worldProgress:{},masteredWords:{},completedWorlds:[]};
+function loadState(){try{const d=localStorage.getItem(SAVE_KEY);return d?JSON.parse(d):{g1:{...DFLT},g2:{...DFLT}};}catch{return{g1:{...DFLT},g2:{...DFLT}};}}
+function saveState(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));}catch{}}
+let state=loadState();
+if(!state.g1)state={g1:{...DFLT},g2:{...DFLT}};
+if(!state.g2)state.g2={...DFLT};
+
+// Current game context
+let CG=1; // 1 or 2
+let gs=()=>CG===1?state.g1:state.g2;
+let worlds=()=>CG===1?GAME1_WORLDS:GAME2_WORLDS;
+let badges=()=>CG===1?GAME1_BADGES:GAME2_BADGES;
+let acts=()=>CG===1?GAME1_ACTS:GAME2_ACTS;
+let allW=()=>worlds().flatMap(w=>w.words);
+
+// Activity state
+let curWorldId=null,actType=null,actWords=[],wordIdx=0,attempts=0,actScore=0;
+let selLetters=[],letterPool=[],sentData=null,curOpts=null,fbTO=null;
+
+// ═══════════════════════════════════════════════════════════════════
+// SCREENS
+// ═══════════════════════════════════════════════════════════════════
+function showScr(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));const el=$(`#screen-${id}`);if(el)el.classList.add('active');}
+
+// ─── TITLE ────────────────────────────────────────────────────────
+function renderTitle(){
+  const s1=state.g1,s2=state.g2;
+  $('#screen-title').innerHTML=`
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#1a1a2e,#16213e,#0f3460);padding:20px;position:relative;overflow:hidden">
+    <div style="position:absolute;inset:0;overflow:hidden;opacity:.05">
+      ${[...Array(6)].map((_,i)=>`<div style="position:absolute;left:${10+i*16}%;top:${20+(i%3)*25}%;animation:float ${3+i*.5}s ease-in-out infinite;animation-delay:${i*.3}s">${pbSVG(40+i*12)}</div>`).join('')}
+    </div>
+    <div style="text-align:center;animation:fadeIn .8s ease-out;position:relative;z-index:1;width:100%;max-width:440px">
+      <div style="animation:bounce 2s ease infinite;margin-bottom:16px">${pbSVG(90)}</div>
+      <h1 class="fk" style="font-size:clamp(34px,9vw,58px);color:#FFD700;text-shadow:0 0 40px rgba(255,215,0,.4),0 4px 12px rgba(0,0,0,.5);margin-bottom:2px;line-height:1.2">Pokémon</h1>
+      <h2 class="fk" style="font-size:clamp(22px,6vw,36px);color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5);font-weight:500;margin-bottom:6px">Word Trainer</h2>
+      <p style="font-size:clamp(13px,3.5vw,17px);color:rgba(255,255,255,.55);margin-bottom:28px">Gotta read 'em all!</p>
+      
+      <!-- Game 1 Button -->
+      <button onclick="CG=1;goWorldSelect()" style="width:100%;padding:18px 20px;margin-bottom:14px;border-radius:20px;background:linear-gradient(135deg,#E53935,#FF6F00);color:#fff;display:flex;align-items:center;gap:14px;text-align:left;box-shadow:0 6px 24px rgba(229,57,53,.35);font-size:18px">
+        <div style="width:52px;height:52px;flex-shrink:0">${cSVG('c-pikachu',52)}</div>
+        <div style="flex:1">
+          <div class="fk" style="font-size:clamp(17px,4vw,22px);font-weight:700">Starter Journey</div>
+          <div style="font-size:12px;opacity:.8;font-family:'Nunito',sans-serif">50 sight words · 5 Pokémon to catch</div>
+        </div>
+        <div style="font-size:12px;opacity:.7;text-align:right;font-family:'Nunito',sans-serif">
+          ⭐${s1.totalStars}<br>${s1.completedWorlds.length}/5
+        </div>
+      </button>
+
+      <!-- Game 2 Button -->
+      <button onclick="CG=2;goWorldSelect()" style="width:100%;padding:18px 20px;margin-bottom:14px;border-radius:20px;background:linear-gradient(135deg,#7B1FA2,#E91E63);color:#fff;display:flex;align-items:center;gap:14px;text-align:left;box-shadow:0 6px 24px rgba(123,31,162,.35);font-size:18px">
+        <div style="width:52px;height:52px;flex-shrink:0">${cSVG('c-mew',52)}</div>
+        <div style="flex:1">
+          <div class="fk" style="font-size:clamp(17px,4vw,22px);font-weight:700">Evolution Challenge</div>
+          <div style="font-size:12px;opacity:.8;font-family:'Nunito',sans-serif">50 harder words · 5 evolutions to catch</div>
+        </div>
+        <div style="font-size:12px;opacity:.7;text-align:right;font-family:'Nunito',sans-serif">
+          ⭐${s2.totalStars}<br>${s2.completedWorlds.length}/5
+        </div>
+      </button>
+
+      <div style="color:rgba(255,255,255,.35);margin-top:8px;font-size:12px">
+        Total: ⭐${s1.totalStars+s2.totalStars} stars · 🏅${s1.badges.length+s2.badges.length} badges
+      </div>
+    </div>
+  </div>`;
+  showScr('title');
+}
+
+// ─── WORLD SELECT ─────────────────────────────────────────────────
+function goWorldSelect(){renderWorldSelect();showScr('worldselect');}
+function renderWorldSelect(){
+  const g=gs(),w=worlds(),b=badges(),comp=g.completedWorlds||[];
+  const isG2=CG===2;
+  const grad=isG2?'linear-gradient(135deg,#7B1FA2,#E91E63)':'linear-gradient(135deg,#1a1a2e,#16213e)';
+  const title=isG2?'Evolution Challenge':'Starter Journey';
+  $('#screen-worldselect').innerHTML=`
+  <div style="flex:1;background:linear-gradient(180deg,#f5f5f5,#e8e8e8);padding:20px;padding-bottom:80px">
+    <div style="max-width:500px;margin:0 auto">
+      <button onclick="renderTitle()" style="background:none;font-size:14px;color:#777;margin-bottom:12px;font-family:'Nunito',sans-serif">← Back to Menu</button>
+      <div style="background:${grad};border-radius:20px;padding:20px;margin-bottom:20px;color:#fff;display:flex;align-items:center;justify-content:space-between;box-shadow:0 8px 32px rgba(0,0,0,.15)">
+        <div>
+          <div class="fk" style="font-size:clamp(18px,4vw,22px);font-weight:700">${title}</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.6);margin-top:4px">⭐ ${g.totalStars} stars · 🔥 Best: ${g.bestStreak}</div>
+        </div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:120px">
+          ${b.map((x,i)=>`<span style="font-size:20px;opacity:${comp.includes(i+1)?1:.2}">${x.e}</span>`).join('')}
+        </div>
+      </div>
+      <div style="background:#fff;border-radius:16px;padding:12px 16px;margin-bottom:20px;box-shadow:0 2px 12px rgba(0,0,0,.06);display:flex;align-items:center;gap:12px;border:2px solid #e0e0e0">
+        <div style="font-size:24px">📖</div>
+        <div style="flex:1">${hpB(comp.length,5,'#4CAF50','POKÉDEX')}</div>
+        <div class="fk" style="font-size:16px;color:#333">${comp.length}/5</div>
+      </div>
+      ${w.map((wld,idx)=>{
+        const unlocked=idx===0||comp.includes(w[idx-1].id);
+        const done=comp.includes(wld.id);
+        const prog=(g.worldProgress[wld.id]||[]).length;
+        return `<button ${unlocked?'':'disabled'} onclick="goActSelect(${wld.id})" style="width:100%;padding:16px;margin-bottom:12px;border-radius:20px;border:${done?`3px solid ${wld.color}`:`3px solid ${unlocked?'#ddd':'#eee'}`};background:${unlocked?'#fff':'#f5f5f5'};display:flex;align-items:center;gap:14px;text-align:left;box-shadow:${done?`0 4px 20px ${wld.color}22`:unlocked?'0 4px 16px rgba(0,0,0,.06)':'none'}">
+          <div style="width:64px;height:64px;flex-shrink:0;border-radius:16px;background:${done?wld.bg:wld.color+'11'};display:flex;align-items:center;justify-content:center;border:2px solid ${done?wld.color:'#eee'}">
+            ${unlocked?cSVG(wld.cid,done?56:48):'<span style="font-size:28px">🔒</span>'}
+          </div>
+          <div style="flex:1;min-width:0">
+            <div class="fk" style="font-size:clamp(15px,3.5vw,18px);font-weight:700;color:${unlocked?'#333':'#999'};display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              ${wld.name}
+              <span style="font-size:11px;padding:2px 8px;border-radius:10px;background:${wld.color}22;color:${wld.color};font-weight:600">${wld.type}</span>
+            </div>
+            <div style="font-size:clamp(11px,2.5vw,13px);color:#999;margin-top:2px">
+              ${done?wld.creature+' caught!':unlocked?prog+'/3 battles · Catch '+wld.creature+'!':'Complete previous route'}
+            </div>
+          </div>
+          ${done?'<div style="font-size:24px;flex-shrink:0">✅</div>':''}
+        </button>`;
+      }).join('')}
+      <button onclick="toggleParent()" style="background:none;color:#bbb;font-size:13px;margin-top:8px;font-family:'Nunito',sans-serif">👤 Parent Dashboard</button>
+      <div id="parent-panel" style="display:none"></div>
+    </div>
+  </div>`;
+}
+
+let parentOpen=false,resetStep=0;
+function toggleParent(){parentOpen=!parentOpen;const p=$('#parent-panel');if(parentOpen){renderParent();p.style.display='block';}else{p.style.display='none';}}
+function renderParent(){
+  const g=gs(),w=worlds(),b=badges(),comp=g.completedWorlds||[];
+  const mastered=Object.entries(g.masteredWords||{}).filter(([,v])=>v>=3).map(([k])=>k);
+  const prac=Object.entries(g.masteredWords||{}).filter(([,v])=>v<3).map(([k])=>k);
+  resetStep=0;
+  $('#parent-panel').innerHTML=`
+  <div style="background:#fff;border-radius:16px;padding:20px;margin-top:12px;box-shadow:0 2px 12px rgba(0,0,0,.06);border:2px solid #e0e0e0">
+    <h3 class="fk" style="font-size:18px;margin-bottom:12px">📊 Trainer Stats</h3>
+    <div style="font-size:14px;color:#555;line-height:2">
+      <div>⭐ Total Stars: ${g.totalStars}</div>
+      <div>🔥 Best Streak: ${g.bestStreak}</div>
+      <div>🏅 Badges: ${g.badges.length}/5</div>
+      <div>📖 Words: ${Object.keys(g.masteredWords||{}).length}/50</div>
+      <div style="margin-top:8px;font-weight:700">Mastered (3+):</div>
+      <div style="color:#4CAF50">${mastered.join(', ')||'None yet'}</div>
+      <div style="margin-top:4px;font-weight:700">Needs Practice:</div>
+      <div style="color:#f44336">${prac.join(', ')||'—'}</div>
+    </div>
+    <h3 class="fk" style="font-size:16px;margin:20px 0 12px">🎮 Mark Sections Complete</h3>
+    ${w.map(wld=>{const done=comp.includes(wld.id);return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+      <div style="width:36px;height:36px;flex-shrink:0">${cSVG(wld.cid,36)}</div>
+      <span class="fk" style="flex:1;font-size:14px;color:#555">${wld.name}</span>
+      ${done
+        ?`<button onclick="parentUnmark(${wld.id})" style="background:#eee;color:#999;font-size:12px;padding:6px 14px;border-radius:10px">Unmark ✅</button>`
+        :`<button onclick="parentMark(${wld.id})" style="background:${wld.color};color:#fff;font-size:12px;padding:6px 14px;border-radius:10px">Mark Done</button>`}
+    </div>`;}).join('')}
+    <div style="margin-top:20px;border-top:1px solid #eee;padding-top:16px">
+      <button id="rst-btn" onclick="doReset()" class="btn" style="background:#f44336;font-size:14px;padding:8px 20px">Reset All Progress</button>
+      <button id="rst-x" onclick="resetStep=0;$('#rst-btn').textContent='Reset All Progress';$('#rst-btn').style.background='#f44336';$('#rst-x').style.display='none'" class="btn" style="background:#999;font-size:14px;padding:8px 20px;margin-left:8px;display:none">Cancel</button>
+    </div>
+  </div>`;
+}
+function parentMark(id){
+  const g=gs(),b=badges(),actList=acts();
+  if(!g.completedWorlds.includes(id)){
+    g.completedWorlds.push(id);
+    g.worldProgress[id]=actList.map(a=>a.type);
+    g.badges.push(b[id-1].name);
+    saveState();renderWorldSelect();parentOpen=false;toggleParent();
+  }
+}
+function parentUnmark(id){
+  const g=gs(),b=badges();
+  g.completedWorlds=g.completedWorlds.filter(x=>x!==id);
+  g.worldProgress[id]=[];
+  g.badges=g.badges.filter(x=>x!==b[id-1].name);
+  saveState();renderWorldSelect();parentOpen=false;toggleParent();
+}
+function doReset(){
+  if(resetStep===0){resetStep=1;$('#rst-btn').textContent="Yes, Delete Everything!";$('#rst-btn').style.background="#b71c1c";$('#rst-x').style.display='inline-block';}
+  else{if(CG===1)state.g1={...DFLT};else state.g2={...DFLT};saveState();resetStep=0;parentOpen=false;renderWorldSelect();}
+}
+
+// ─── ACTIVITY SELECT ──────────────────────────────────────────────
+function goActSelect(id){curWorldId=id;renderActSelect();showScr('actselect');}
+function renderActSelect(){
+  const w=worlds().find(x=>x.id===curWorldId),g=gs(),done=g.worldProgress[w.id]||[],a=acts();
+  $('#screen-actselect').innerHTML=`
+  <div style="flex:1;background:${w.bg};padding:20px">
+    <div style="max-width:500px;margin:0 auto">
+      <button onclick="goWorldSelect()" style="background:none;font-size:14px;color:#777;margin-bottom:12px;font-family:'Nunito',sans-serif">← Back to Map</button>
+      <div style="background:#fff;border-radius:20px;padding:20px;margin-bottom:20px;box-shadow:0 4px 24px ${w.color}22;border:3px solid ${w.color}22;text-align:center">
+        <div style="width:140px;height:140px;margin:0 auto 8px;animation:bounce 3s ease infinite">${cSVG(w.cid,140)}</div>
+        <h2 class="fk" style="font-size:clamp(24px,5.5vw,32px);color:${w.color};margin-bottom:4px">${w.creature}</h2>
+        <div style="display:inline-block;padding:3px 14px;border-radius:20px;font-size:13px;background:${w.color};color:#fff;margin-bottom:4px" class="fk">${w.type} Type</div>
+        <div style="font-size:13px;color:#888;margin-bottom:4px">${w.name}</div>
+        <p style="color:#888;font-size:14px;margin-bottom:12px">Win all 3 battles to catch <strong>${w.creature}</strong>!</p>
+        ${hpB(done.length,3,w.color,'CATCH PROGRESS')}
+      </div>
+      ${a.map(act=>{const isDone=done.includes(act.type);return `<button onclick="startAct('${act.type}')" style="width:100%;padding:18px 20px;margin-bottom:12px;border-radius:20px;border:${isDone?`3px solid ${act.color}`:'3px solid #eee'};background:#fff;display:flex;align-items:center;gap:16px;text-align:left;box-shadow:0 4px 16px rgba(0,0,0,.05)">
+        <div style="width:44px;height:44px;border-radius:50%;background:${isDone?act.color:act.color+'22'};display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${isDone?'✅':act.emoji}</div>
+        <div><div class="fk" style="font-size:clamp(15px,3.5vw,18px);font-weight:700;color:#333">${act.name}</div>
+        <div style="font-size:clamp(11px,2.5vw,13px);color:#999">${act.desc}</div></div>
+      </button>`;}).join('')}
+    </div>
+  </div>`;
+}
+
+// ─── ACTIVITY ENGINE ──────────────────────────────────────────────
+function startAct(type){
+  const w=worlds().find(x=>x.id===curWorldId);
+  actType=type;actWords=shuffle(w.words);wordIdx=0;attempts=0;actScore=0;selLetters=[];curOpts=null;
+  setupWord(actWords[0]);renderAct();showScr('activity');
+}
+
+function setupWord(word){
+  if(actType==='spell'||actType==='scramble'){
+    const letters=word.split('');
+    if(actType==='spell'){
+      const extras='abcdefghijklmnoprstuvwy'.split('').filter(l=>!letters.includes(l));
+      letterPool=[...letters,...shuffle(extras).slice(0,Math.min(3,Math.max(1,5-letters.length)))];
+      letterPool=shuffle(letterPool);
+    } else {
+      // scramble: only the word's letters, shuffled. ensure different from original for words > 2 chars
+      letterPool=shuffle(letters);
+      let tries=0;
+      while(letterPool.join('')===word && tries<20){letterPool=shuffle(letters);tries++;}
+    }
+    selLetters=[];
+  }
+  if(actType==='sentence'){
+    const sents=G1_SENT[word]||['I can ___ it.'];
+    const s=pick(sents);
+    sentData={sentence:s,options:shuffle([word,...getDistractors(word,allW(),2)]),correct:word};
+  }
+  if(actType==='race'){
+    curOpts=shuffle([word,...getDistractors(word,allW())]);
+  }
+  if(actType==='rhyme'){
+    const rd=RHYMES[word];
+    if(rd){curOpts=shuffle([rd.ans,...rd.wrong]);}
+    else{curOpts=shuffle([word,...getDistractors(word,allW(),2)]);}// fallback
+  }
+  if(actType==='truefalse'){
+    const tf=TF[word];
+    if(tf){sentData=pick(tf);}
+    else{sentData={s:"I can use the word "+word+".",t:true};}
+  }
+}
+
+function renderAct(){
+  const w=worlds().find(x=>x.id===curWorldId),word=actWords[wordIdx],g=gs();
+  let content='';
+  if(actType==='race')content=rRace(w,word);
+  else if(actType==='spell')content=rSpell(w,word);
+  else if(actType==='sentence')content=rSentence(w,word);
+  else if(actType==='rhyme')content=rRhyme(w,word);
+  else if(actType==='scramble')content=rScramble(w,word);
+  else if(actType==='truefalse')content=rTF(w,word);
+
+  $('#screen-activity').innerHTML=`
+  <div style="flex:1;background:${w.bg};padding:20px">
+    <div style="max-width:500px;margin:0 auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <button onclick="goActSelect(${w.id})" style="background:none;font-size:14px;color:#777;font-family:'Nunito',sans-serif">← Run Away</button>
+        <div class="fk" style="font-size:14px;color:#777">⭐${g.totalStars} · 🔥${g.streak}</div>
+      </div>
+      <div style="background:#fff;border-radius:16px;padding:12px 16px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.05);border:2px solid ${w.color}22;display:flex;align-items:center;gap:12px">
+        <div style="width:40px;height:40px;flex-shrink:0">${cSVG(w.cid,40)}</div>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <span class="fk" style="font-size:13px;color:#555">Wild ${w.creature}</span>
+            <span style="font-size:12px;color:#999">${wordIdx+1}/${actWords.length}</span>
+          </div>
+          ${hpB(wordIdx,actWords.length,w.color)}
+        </div>
+      </div>
+      <div id="fb-area"></div>
+      ${content}
+    </div>
+  </div>`;
+}
+
+// ─── GAME 1 ACTIVITIES ───────────────────────────────────────────
+function rRace(w,word){
+  return `<div style="text-align:center">
+    <div class="fk" style="font-size:14px;color:#888;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px">A wild word appeared!</div>
+    <div style="background:#fff;border-radius:20px;padding:24px;margin-bottom:24px;box-shadow:0 4px 24px ${w.color}22;border:3px solid ${w.color}33">
+      <div style="margin-bottom:16px">${pbSVG(48,w.color)}</div>
+      <button class="btn" onclick="speak('${word}')" style="background:${w.color};font-size:clamp(20px,5vw,28px);padding:16px 36px;box-shadow:0 4px 20px ${w.color}44">🔊 Hear It!</button>
+    </div>
+    <div class="fk" style="font-size:14px;color:#888;margin-bottom:12px">Choose your attack!</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:400px;margin:0 auto">
+      ${curOpts.map(o=>`<button class="wbtn" onclick="ans('${esc(o)}','${esc(word)}')" style="border-color:${w.color}33">${o}</button>`).join('')}
+    </div>
+  </div>`;
+}
+
+function rSpell(w,word){
+  return `<div style="text-align:center">
+    <div class="fk" style="font-size:14px;color:#888;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px">Use letter attack!</div>
+    <button class="btn" onclick="speak('${word}')" style="background:${w.color};font-size:clamp(18px,4vw,24px);padding:12px 28px;margin-bottom:20px;box-shadow:0 4px 20px ${w.color}44">🔊 Hear It!</button>
+    <div style="display:flex;justify-content:center;gap:8px;margin-bottom:20px;flex-wrap:wrap">
+      ${word.split('').map((_,i)=>`<div class="lslot" style="color:${w.color};${selLetters[i]?`border-color:${w.color};background:${w.color}12;box-shadow:0 0 12px ${w.color}33`:''}">${selLetters[i]||''}</div>`).join('')}
+    </div>
+    <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
+      ${letterPool.map((l,i)=>{const used=selLetters.filter(x=>x===l).length>=letterPool.filter(x=>x===l).length;
+        return `<button class="lbtn" ${used?'disabled':''} onclick="ansSpell('${l}','${esc(word)}')" style="border-color:${used?'#eee':w.color+'44'}">${l}</button>`;}).join('')}
+    </div>
+    ${selLetters.length?`<button onclick="selLetters=[];renderAct()" style="background:#eee;color:#777;font-size:14px;padding:8px 20px;border-radius:12px;margin-top:16px">↩ Reset</button>`:''}
+  </div>`;
+}
+
+function rSentence(w,word){
+  if(!sentData)return '';const parts=sentData.sentence.split('___');
+  return `<div style="text-align:center">
+    <div class="fk" style="font-size:14px;color:#888;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px">Complete the Pokédex entry!</div>
+    <button class="btn" onclick="speak('${esc(sentData.sentence.replace('___',sentData.correct))}')" style="background:${w.color};font-size:clamp(16px,3.5vw,20px);padding:12px 28px;margin-bottom:20px;box-shadow:0 4px 20px ${w.color}44">🔊 Hear It!</button>
+    <div class="fk" style="font-size:clamp(22px,5vw,30px);color:#333;margin:16px 0 24px;line-height:1.6;padding:24px;background:#fff;border-radius:20px;box-shadow:0 4px 24px ${w.color}22;border:3px solid ${w.color}22">
+      ${parts[0]}<span style="display:inline-block;min-width:clamp(60px,15vw,100px);border-bottom:4px dashed ${w.color};margin:0 6px;color:${w.color};font-weight:700">?</span>${parts[1]}
+    </div>
+    <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap">
+      ${sentData.options.map(o=>`<button class="wbtn" onclick="ans('${esc(o)}','${esc(sentData.correct)}')" style="border-color:${w.color}33;font-size:clamp(20px,5vw,28px);padding:16px 28px;width:auto">${o}</button>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ─── GAME 2 ACTIVITIES ───────────────────────────────────────────
+function rRhyme(w,word){
+  const rd=RHYMES[word];
+  return `<div style="text-align:center">
+    <div class="fk" style="font-size:14px;color:#888;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px">Rhyme Catch!</div>
+    <div style="background:#fff;border-radius:20px;padding:24px;margin-bottom:24px;box-shadow:0 4px 24px ${w.color}22;border:3px solid ${w.color}33">
+      <div style="margin-bottom:12px">${pbSVG(44,w.color)}</div>
+      <button class="btn" onclick="speak('${esc(word)}')" style="background:${w.color};font-size:clamp(18px,4.5vw,26px);padding:14px 32px;box-shadow:0 4px 20px ${w.color}44">🔊 "${word}"</button>
+    </div>
+    <div class="fk" style="font-size:clamp(16px,4vw,20px);color:#555;margin-bottom:16px">Which word rhymes with <strong style="color:${w.color}">${word}</strong>?</div>
+    <div style="display:flex;flex-direction:column;gap:12px;max-width:320px;margin:0 auto">
+      ${curOpts.map(o=>`<button class="wbtn" onclick="ansRhyme('${esc(o)}','${esc(word)}')" style="border-color:${w.color}33;font-size:24px;padding:16px;text-align:center">${o}</button>`).join('')}
+    </div>
+  </div>`;
+}
+
+function rScramble(w,word){
+  return `<div style="text-align:center">
+    <div class="fk" style="font-size:14px;color:#888;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px">Unscramble the wild word!</div>
+    <button class="btn" onclick="speak('${esc(word)}')" style="background:${w.color};font-size:clamp(18px,4vw,24px);padding:12px 28px;margin-bottom:20px;box-shadow:0 4px 20px ${w.color}44">🔊 Hear It!</button>
+    <div style="display:flex;justify-content:center;gap:8px;margin-bottom:20px;flex-wrap:wrap">
+      ${word.split('').map((_,i)=>`<div class="lslot" style="color:${w.color};${selLetters[i]?`border-color:${w.color};background:${w.color}12;box-shadow:0 0 12px ${w.color}33`:''}">${selLetters[i]||''}</div>`).join('')}
+    </div>
+    <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
+      ${letterPool.map((l,i)=>{
+        // track which pool indices are used
+        const usedIndices=selLetters.map((_,si)=>selLetters.__poolIdx?selLetters.__poolIdx[si]:null);
+        const thisUsed=selLetters.__used?selLetters.__used.includes(i):false;
+        // simpler: count usage
+        const available=letterPool.filter((x,j)=>x===l&&!isPoolUsed(j)).length>0;
+        return `<button class="lbtn" ${!available?'disabled':''} onclick="ansScram(${i},'${esc(word)}')" style="border-color:${!available?'#eee':w.color+'44'}">${l}</button>`;
+      }).join('')}
+    </div>
+    ${selLetters.length?`<button onclick="selLetters=[];selLetters.__used=[];renderAct()" style="background:#eee;color:#777;font-size:14px;padding:8px 20px;border-radius:12px;margin-top:16px">↩ Reset</button>`:''}
+  </div>`;
+}
+
+function isPoolUsed(idx){return selLetters.__used?selLetters.__used.includes(idx):false;}
+
+function rTF(w,word){
+  if(!sentData)return '';
+  return `<div style="text-align:center">
+    <div class="fk" style="font-size:14px;color:#888;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px">Professor's Quiz!</div>
+    <div style="background:#fff;border-radius:20px;padding:20px;margin-bottom:20px;box-shadow:0 4px 24px ${w.color}22;border:3px solid ${w.color}33">
+      <div style="font-size:14px;color:#999;margin-bottom:8px" class="fk">Today's word: <span style="color:${w.color}">${word}</span></div>
+      <button class="btn" onclick="speak('${esc(sentData.s)}')" style="background:${w.color};font-size:16px;padding:10px 24px;margin-bottom:16px;box-shadow:0 4px 20px ${w.color}44">🔊 Hear the Sentence</button>
+      <div class="fk" style="font-size:clamp(20px,5vw,28px);color:#333;line-height:1.5;padding:8px">${sentData.s}</div>
+    </div>
+    <div class="fk" style="font-size:16px;color:#555;margin-bottom:16px">Is this sentence true or silly?</div>
+    <div style="display:flex;gap:16px;justify-content:center;max-width:400px;margin:0 auto">
+      <button class="tf-btn" onclick="ansTF(true,'${esc(word)}')" style="background:#e8f5e9;color:#2e7d32;border-color:#a5d6a7">✅<br><span class="fk" style="font-size:16px">True!</span></button>
+      <button class="tf-btn" onclick="ansTF(false,'${esc(word)}')" style="background:#fce4ec;color:#c62828;border-color:#ef9a9a">🤪<br><span class="fk" style="font-size:16px">Silly!</span></button>
+    </div>
+  </div>`;
+}
+
+function esc(s){return s.replace(/'/g,"\\'");}
+
+// ─── ANSWER HANDLERS ──────────────────────────────────────────────
+function showFB(type,msg){if(fbTO)clearTimeout(fbTO);const a=$('#fb-area');if(a)a.innerHTML=`<div class="fb ${type==='correct'?'ok':'no'}">${msg}</div>`;}
+function clearFB(){const a=$('#fb-area');if(a)a.innerHTML='';}
+
+function onCorrect(word){
+  const g=gs();
+  const ns=(g.streak||0)+1, sv=attempts===0?1:.5;
+  g.totalStars+=sv;g.streak=ns;g.bestStreak=Math.max(ns,g.bestStreak);
+  if(!g.masteredWords[word])g.masteredWords[word]=0;g.masteredWords[word]++;
+  saveState();actScore+=sv;
+  showFB('correct',pick(CORRECT_MSGS));
+  if(ns>0&&ns%5===0)showStreak();
+  fbTO=setTimeout(()=>{clearFB();attempts=0;
+    if(wordIdx+1<actWords.length){wordIdx++;setupWord(actWords[wordIdx]);renderAct();}
+    else finishAct();
+  },1200);
+}
+function onWrong(){const g=gs();g.streak=0;saveState();attempts++;showFB('wrong',pick(WRONG_MSGS));fbTO=setTimeout(clearFB,1000);}
+
+function ans(opt,word){if(opt===word)onCorrect(word);else onWrong();}
+
+function ansSpell(letter,word){
+  selLetters.push(letter);
+  if(word.split('')[selLetters.length-1]!==letter){onWrong();setTimeout(()=>{selLetters.pop();renderAct();},500);return;}
+  if(selLetters.join('')===word){onCorrect(word);}else{renderAct();}
+}
+
+function ansRhyme(opt,word){
+  const rd=RHYMES[word];
+  if(rd&&opt===rd.ans)onCorrect(word);
+  else if(!rd&&opt===word)onCorrect(word);
+  else onWrong();
+}
+
+function ansScram(poolIdx,word){
+  if(!selLetters.__used)selLetters.__used=[];
+  selLetters.__used.push(poolIdx);
+  const letter=letterPool[poolIdx];
+  selLetters.push(letter);
+  const target=word.split('');
+  if(target[selLetters.length-1]!==letter){
+    onWrong();
+    setTimeout(()=>{selLetters.pop();selLetters.__used.pop();renderAct();},500);return;
+  }
+  if(selLetters.join('')===word){onCorrect(word);}else{renderAct();}
+}
+
+function ansTF(answer,word){
+  if(sentData&&answer===sentData.t)onCorrect(word);else onWrong();
+}
+
+function showStreak(){
+  const d=document.createElement('div');d.className='overlay';d.style.pointerEvents='none';d.style.zIndex='200';d.style.animation='streakPulse 2.5s forwards';
+  d.innerHTML=`<div style="text-align:center"><div class="fk" style="font-size:clamp(28px,6vw,48px);font-weight:900;color:#FFD700;text-shadow:0 0 40px rgba(255,215,0,.8),0 4px 8px rgba(0,0,0,.3)">⚡ SUPER EFFECTIVE! ⚡<br><span style="font-size:clamp(16px,3vw,24px)">5 in a row! Power maxed!</span></div></div>`;
+  document.body.appendChild(d);setTimeout(()=>d.remove(),2600);
+}
+
+// ─── FINISH ───────────────────────────────────────────────────────
+function finishAct(){
+  const g=gs(),w=worlds().find(x=>x.id===curWorldId),b=badges(),a=acts();
+  if(!g.worldProgress[w.id])g.worldProgress[w.id]=[];
+  if(!g.worldProgress[w.id].includes(actType))g.worldProgress[w.id].push(actType);
+  const justDone=g.worldProgress[w.id].length>=3&&!g.completedWorlds.includes(w.id);
+  if(justDone){g.completedWorlds.push(w.id);g.badges.push(b[w.id-1].name);}
+  saveState();renderActDone(w,justDone);showScr('actdone');
+}
+
+function renderActDone(w,justCaught){
+  const g=gs();
+  $('#screen-actdone').innerHTML=`
+  <div style="flex:1;background:${w.bg};display:flex;align-items:center;justify-content:center;padding:20px;position:relative">
+    ${confetti(w.color)}
+    <div style="text-align:center;background:#fff;border-radius:24px;padding:clamp(24px,5vw,40px);max-width:420px;width:100%;box-shadow:0 8px 40px ${w.color}22;animation:fadeIn .6s ease-out;border:3px solid ${w.color}22">
+      <div style="margin-bottom:12px">${pbSVG(56,w.color)}</div>
+      <h2 class="fk" style="font-size:clamp(22px,5vw,30px);color:${w.color};margin-bottom:8px">Battle Won!</h2>
+      <p style="color:#777;font-size:clamp(15px,3.5vw,18px);margin-bottom:4px">You earned ⭐ ${actScore} stars!</p>
+      <div style="font-size:13px;color:#999;margin-bottom:12px;padding:8px 16px;background:${w.color}11;border-radius:12px;display:inline-block">
+        ${(g.worldProgress[w.id]||[]).length}/3 battles in ${w.name}
+      </div>
+      <div style="margin:8px 0 16px">${hpB((g.worldProgress[w.id]||[]).length,3,w.color,'CATCH PROGRESS')}</div>
+      <button class="btn" onclick="${justCaught?`showCatch(${w.id})`:`goActSelect(${w.id})`}" style="background:${w.color};font-size:clamp(16px,3.5vw,20px)">
+        ${justCaught?`Catch ${w.creature}! 🎉`:'Continue →'}
+      </button>
+    </div>
+  </div>`;
+}
+
+function showCatch(wid){
+  const w=worlds().find(x=>x.id===wid),b=badges();
+  const ov=document.createElement('div');ov.className='overlay overlay-dk';ov.style.zIndex='300';ov.style.flexDirection='column';ov.style.gap='24px';
+  ov.innerHTML=`<div style="animation:pokethrow .8s ease forwards, pokewobble .5s ease 1s 3">${pbSVG(120,w.color)}</div>
+    <div class="fk" style="font-size:28px;color:#fff;animation:fadeIn .5s ease 2.5s forwards;opacity:0">Gotcha!</div>`;
+  document.body.appendChild(ov);
+  setTimeout(()=>{ov.remove();
+    const ov2=document.createElement('div');ov2.className='overlay overlay-dk';ov2.style.zIndex='300';
+    ov2.innerHTML=`${confetti(w.color)}
+    <div style="background:#fff;border-radius:24px;padding:clamp(24px,5vw,48px);text-align:center;max-width:420px;width:100%;animation:popIn .6s ease-out;box-shadow:0 0 80px ${w.color}66;border:3px solid ${w.color}44">
+      <div class="fk" style="font-size:14px;color:#999;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">Wild Pokémon Caught!</div>
+      <div style="width:160px;height:160px;margin:12px auto;animation:bounce 1s ease infinite">${cSVG(w.cid,160)}</div>
+      <h2 class="fk" style="font-size:clamp(28px,6vw,40px);color:${w.color};margin-bottom:4px;text-shadow:0 2px 8px ${w.color}44">${w.creature}</h2>
+      <div style="display:inline-block;padding:4px 16px;border-radius:20px;font-size:14px;background:${w.color};color:#fff;margin-bottom:16px" class="fk">${w.type} Type</div>
+      <div class="fk" style="font-size:clamp(18px,4vw,24px);margin:16px 0;padding:16px;background:${w.color}11;border-radius:16px;border:2px solid ${w.color}22">
+        🏅 You earned the ${b[w.id-1].e} <strong>${b[w.id-1].name}</strong>!
+      </div>
+      <div class="fk" style="font-size:14px;color:#999;margin-bottom:16px">${w.creature} was added to your Pokédex!</div>
+      <button class="btn" onclick="this.closest('.overlay').remove();goWorldSelect()" style="background:${w.color};font-size:clamp(16px,3.5vw,20px)">Continue Adventure →</button>
+    </div>`;
+    document.body.appendChild(ov2);
+  },3200);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded',()=>{
+  if('speechSynthesis' in window)speechSynthesis.getVoices();
+  renderTitle();
+});
+</script>
 </body>
 </html>
